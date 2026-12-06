@@ -4,8 +4,22 @@ import StudyCore
 @main struct Probe {
     @MainActor static func main() throws {
         let args = CommandLine.arguments
-        guard args.count == 3 else { fatalError("Usage: PersistenceProbe write|read|seed STORE_PATH") }
+        guard args.count == 3 else { fatalError("Usage: PersistenceProbe write|read|seed|journey-seed STORE_PATH") }
         let store = try StudyStore(container: StudyStore.makeContainer(url: URL(fileURLWithPath: args[2])))
+        if args[1] == "journey-seed" {
+            guard try store.focusSessions().isEmpty else {print("JOURNEY_ALREADY_SEEDED");return}
+            for (i,entry) in [(JourneyVehicle.passenger,"수학",1320.0),(JourneyVehicle.ferry,"영어",540.0)].enumerated() {
+                let (vehicle,subject,seconds)=entry
+                let block=store.blocks.first {$0.subject==subject && store.status($0) != .done}
+                let f=try store.startFocus(block:block,vehicle:vehicle,route:vehicle.isTrain ? .countryside : .islands,camera:.follow,light:i==0 ? .day : .sunset,subject:subject)
+                let start=Date().addingTimeInterval(-7200+Double(i)*2400)
+                try store.transaction {f.startedAt=start}
+                var c=FocusClock(running:true,uptime:0,wall:start);c.sample(uptime:seconds,wall:start.addingTimeInterval(seconds))
+                try store.checkpointFocus(f,clock:c,state:"finished",now:start.addingTimeInterval(seconds))
+            }
+            print("JOURNEY_SEED_OK isolated visual QA data")
+            return
+        }
         if args[1] == "write" {
             var c = CourseDraft(); c.title = "재실행 검증 강좌"; c.total = 3; c.completed = 1
             let course = try store.addCourse(c)

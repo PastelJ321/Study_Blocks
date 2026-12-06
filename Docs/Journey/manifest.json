@@ -1,0 +1,93 @@
+[
+  {
+    "asset": "JourneyCoast",
+    "file": "StudyBlocks/Assets.xcassets/JourneyCoast.imageset/JourneyCoast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "b1601f5cd04600581f88ba6295feda3b3c188e7224fbeef368e6e3cf629f6eb3",
+    "bytes": 2359534
+  },
+  {
+    "asset": "JourneyDeck",
+    "file": "StudyBlocks/Assets.xcassets/JourneyDeck.imageset/JourneyDeck.png",
+    "tool": "built-in ImageGen",
+    "sha256": "0c581c9098deedba5a633510072962d9082e8a57c163becd766e134e5ceb81fb",
+    "bytes": 1118938
+  },
+  {
+    "asset": "JourneyForest",
+    "file": "StudyBlocks/Assets.xcassets/JourneyForest.imageset/JourneyForest.png",
+    "tool": "built-in ImageGen",
+    "sha256": "d0db0a7ad5efd4d5b4c515d2432e515920a605185616bf17631028e1be7ea27f",
+    "bytes": 1712926
+  },
+  {
+    "asset": "JourneyForward",
+    "file": "StudyBlocks/Assets.xcassets/JourneyForward.imageset/JourneyForward.png",
+    "tool": "built-in ImageGen",
+    "sha256": "9c829dcab0f2133e1f7f1b5fb78a5e564d1c203f03cea3b3a4b2a9622c92f869",
+    "bytes": 3663949
+  },
+  {
+    "asset": "JourneyHorizon",
+    "file": "StudyBlocks/Assets.xcassets/JourneyHorizon.imageset/JourneyHorizon.png",
+    "tool": "built-in ImageGen",
+    "sha256": "fb00d59c6b615e333443fe12c0e651ebd6c4b797b916be16f3dc125306074e20",
+    "bytes": 2115534
+  },
+  {
+    "asset": "JourneyModernWindow",
+    "file": "StudyBlocks/Assets.xcassets/JourneyModernWindow.imageset/JourneyModernWindow.png",
+    "tool": "built-in ImageGen",
+    "sha256": "ef77c55d63f761397eb34a7a3437eabf468543de19b7f62237e07c86e74d60f5",
+    "bytes": 1280331
+  },
+  {
+    "asset": "JourneyNight",
+    "file": "StudyBlocks/Assets.xcassets/JourneyNight.imageset/JourneyNight.png",
+    "tool": "built-in ImageGen",
+    "sha256": "108e74e8e78cd54eb3c0e83251ea97d563a0e6ce56d06fe52e285a9c025d7507",
+    "bytes": 2046227
+  },
+  {
+    "asset": "JourneyOcean",
+    "file": "StudyBlocks/Assets.xcassets/JourneyOcean.imageset/JourneyOcean.png",
+    "tool": "built-in ImageGen",
+    "sha256": "6486131f01e1ee6eccfba02336cd420ed47b6023da214669bbb4b6f47a5da9b7",
+    "bytes": 2435772
+  },
+  {
+    "asset": "JourneyPorthole",
+    "file": "StudyBlocks/Assets.xcassets/JourneyPorthole.imageset/JourneyPorthole.png",
+    "tool": "built-in ImageGen",
+    "sha256": "e6d8191109d416ae9c6422bcb1c902156f860e532449c5dff1447ff42ecb49da",
+    "bytes": 2183802
+  },
+  {
+    "asset": "JourneyShips",
+    "file": "StudyBlocks/Assets.xcassets/JourneyShips.imageset/JourneyShips.png",
+    "tool": "built-in ImageGen",
+    "sha256": "e74cb1bbbdb0af5298f4573a782a35ccafa078ba05e847a57d51bc368c706645",
+    "bytes": 2306004
+  },
+  {
+    "asset": "JourneySmallDeck",
+    "file": "StudyBlocks/Assets.xcassets/JourneySmallDeck.imageset/JourneySmallDeck.png",
+    "tool": "built-in ImageGen",
+    "sha256": "4df46050a12f54605b2b98b08d4dc44006423e18d4d9b1b3bfa4a128c982b2cc",
+    "bytes": 1042546
+  },
+  {
+    "asset": "JourneyTrains",
+    "file": "StudyBlocks/Assets.xcassets/JourneyTrains.imageset/JourneyTrains.png",
+    "tool": "built-in ImageGen",
+    "sha256": "156693a34b984731878db345b6a05535bc3ad65c64fec99437fb4adfdc6b4cd4",
+    "bytes": 2708687
+  },
+  {
+    "asset": "JourneyWindow",
+    "file": "StudyBlocks/Assets.xcassets/JourneyWindow.imageset/JourneyWindow.png",
+    "tool": "built-in ImageGen",
+    "sha256": "4ec0a870b206cb06c347682359ca492f1597b5de143df51a98a182256dad9bd4",
+    "bytes": 1378501
+  }
+]

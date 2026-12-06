@@ -1,0 +1,71 @@
+{
+  "blocks" : 10,
+  "bundleID" : "com.pastelj.studyblocks",
+  "completedBlocks" : 3,
+  "courses" : [
+    {
+      "completed" : 13,
+      "id" : "A600C7D0-124F-4102-A514-0D72742878FF",
+      "next" : 14,
+      "title" : "세젤쉬 확률과 통계",
+      "total" : 14
+    },
+    {
+      "completed" : 20,
+      "id" : "A6FEE3BF-6F53-4898-ABEA-1A3591C91009",
+      "next" : 21,
+      "title" : "세젤쉬 미적분Ⅰ",
+      "total" : 26
+    },
+    {
+      "completed" : 6,
+      "id" : "6B9D1A02-A8F6-403D-96B7-AE7F4BC3DD8F",
+      "next" : 7,
+      "title" : "인셉션 - 독해",
+      "total" : 13
+    },
+    {
+      "completed" : 12,
+      "id" : "955EA64B-9E25-4A0B-AD3B-0D5641CD76BD",
+      "next" : 0,
+      "title" : "인셉션 - 문학개념어",
+      "total" : 12
+    }
+  ],
+  "displayVersion" : "1.1.1",
+  "goals" : [
+    {
+      "achieved" : 1,
+      "target" : 2
+    },
+    {
+      "achieved" : 0,
+      "target" : 4
+    },
+    {
+      "achieved" : 12,
+      "target" : 40
+    },
+    {
+      "achieved" : 1,
+      "target" : 3
+    }
+  ],
+  "rendered" : true,
+  "startupError" : "",
+  "version" : "1.1.1",
+  "windows" : [
+    {
+      "frame" : "{{145, 95}, {1180, 800}}",
+      "miniaturized" : false,
+      "title" : "오늘",
+      "visible" : true
+    },
+    {
+      "frame" : "{{0, -22}, {36, 22}}",
+      "miniaturized" : false,
+      "title" : "Item-0",
+      "visible" : true
+    }
+  ]
+}

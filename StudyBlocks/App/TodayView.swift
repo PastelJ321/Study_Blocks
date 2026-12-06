@@ -671,7 +671,7 @@ struct BlockCard: View {
                     editing = true
                 } label: {
                     Text(block.title)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(done ? Color.graphite.opacity(0.78) : Color.graphite)
                         .strikethrough(done, color: .secondary.opacity(0.45))
                         .multilineTextAlignment(.leading)
@@ -689,10 +689,14 @@ struct BlockCard: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if block.kind == .lecture, let course {
+                    LectureProgressContext(course:course,store:store)
+                }
                 let metadata = Text(buildMetadata(course: course, done: done))
                     .font(.system(size: 12.5).monospacedDigit())
                     .foregroundStyle(.secondary)
                 let actions = HStack(spacing: 8) {
+                    if !done { Button { app.page = .journey;app.focus?.start(block: block) } label: { Image(systemName: "sun.horizon").frame(width: 30, height: 28) }.buttonStyle(.plain).foregroundStyle(Color.studyAccent).help("이 학습으로 집중 여행 시작").accessibilityLabel("\(block.subject) 집중 여행 시작") }
                     if block.kind == .lecture {
                         if let lesson = block.lesson {
                             Text("\(lesson)강")
@@ -775,7 +779,7 @@ struct BlockCard: View {
                     }
                 }
             }
-            .padding(.vertical, 16)
+            .padding(.vertical, 19)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.trailing, 14)
@@ -786,7 +790,7 @@ struct BlockCard: View {
                 .fill(done ? Color.cardMuted : Color.card)
                 .overlay {
                     RoundedRectangle(cornerRadius: IndexTokens.cardRadius)
-                        .fill(Color.subject(block.subject).opacity(done ? 0.045 : (block.isCore ? 0.10 : 0.045)))
+                        .fill(Color.subject(block.subject).opacity(done ? 0.06 : (block.isCore ? 0.14 : 0.055)))
                 }
         }
         .overlay(
@@ -809,16 +813,8 @@ struct BlockCard: View {
 
     private func buildMetadata(course: Course?, done: Bool) -> String {
         if block.kind == .lecture, let course {
-            let progress = "\(store.completedLessons(course).count)/\(course.total)강"
-            if done {
-                if let next = store.nextLesson(course) {
-                    return "인강 · \(progress) (다음 \(next)강)"
-                } else {
-                    return "인강 · \(progress) (완강)"
-                }
-            }
             let info = [course.teacher, course.platform].filter { !$0.isEmpty }.joined(separator: " · ")
-            return info.isEmpty ? "인강 · 진도 \(progress)" : "인강 · \(info) · \(progress)"
+            return info.isEmpty ? "인강" : info
         }
         return block.kind.label
     }
@@ -872,6 +868,25 @@ struct BlockCard: View {
         if let index = list.firstIndex(where: { $0.id == block.id }), index + 1 < list.count {
             app.perform { try store.reorder(list[index + 1].id, before: block.id, day: block.day) }
         }
+    }
+}
+
+struct LectureProgressContext:View {
+    let course:Course
+    let store:StudyStore
+    var body:some View {
+        let completed=store.completedLessons(course).filter {$0<=course.total}.count
+        VStack(alignment:.leading,spacing:8) {
+            HStack(spacing:12) {
+                Text("\(completed) / \(course.total)강 완료").font(.system(size:13,weight:.semibold).monospacedDigit())
+                Spacer(minLength:0)
+                Text("남은 \(max(0,course.total-completed))강").font(.system(size:13).monospacedDigit()).foregroundStyle(.secondary)
+                if let next=store.nextLesson(course) {Text("다음 \(next)강").font(.system(size:13,weight:.semibold)).foregroundStyle(Color.subject(course.subject))}
+                else {Label("완강",systemImage:"checkmark.circle.fill").font(.system(size:13,weight:.semibold)).foregroundStyle(Color.studyAccent)}
+            }
+            IndexProgressBar(value: Double(completed), total: Double(max(1, course.total)), tint: .subject(course.subject))
+                .accessibilityLabel("수강 진도 \(completed)/\(course.total)강")
+        }.padding(12).background(Color.card.opacity(0.55),in:RoundedRectangle(cornerRadius:6))
     }
 }
 

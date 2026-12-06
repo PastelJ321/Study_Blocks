@@ -37,7 +37,7 @@ struct CoursesView: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "plus")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.system(size: 12, weight: .semibold))
                             Text("강좌 등록")
                                 .font(.system(size: 12, weight: .semibold))
                         }
@@ -130,7 +130,7 @@ struct CourseCard: View {
                 SubjectTag(subject: course.subject)
                 if !auxInfo.isEmpty {
                     Text(auxInfo)
-                        .font(.caption)
+                        .font(.system(size:13))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -140,7 +140,7 @@ struct CourseCard: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 10))
                         Text("완강")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 12, weight: .semibold))
                     }
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -148,7 +148,7 @@ struct CourseCard: View {
                     .background(Color.studyAccent.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
                 } else {
                     Text(completedCount == 0 ? "시작 전" : "수강 중")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -168,7 +168,7 @@ struct CourseCard: View {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(completedCount)")
-                        .font(.system(size: 20, weight: .bold).monospacedDigit())
+                        .font(.system(size: 25, weight: .semibold).monospacedDigit())
                         .foregroundStyle(isFinished ? Color.studyAccent : Color.graphite)
                     Text("/ \(course.total)강")
                         .font(.system(size: 13, weight: .medium).monospacedDigit())
@@ -176,11 +176,11 @@ struct CourseCard: View {
                     Spacer()
                     if !isFinished {
                         Text("남은 \(remaining)강 · ")
-                            .font(.caption.monospacedDigit())
+                            .font(.system(size:13).monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                     Text("\(pct)%")
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.system(size:13,weight:.semibold).monospacedDigit())
                         .foregroundStyle(isFinished ? Color.studyAccent : .secondary)
                 }
                 IndexProgressBar(
@@ -196,7 +196,7 @@ struct CourseCard: View {
                 if let next = nextLesson {
                     HStack(spacing: 5) {
                         Text("다음 강의")
-                            .font(.caption)
+                            .font(.system(size:13))
                             .foregroundStyle(.secondary)
                         Text("\(next)강")
                             .font(.system(size: 13, weight: .semibold).monospacedDigit())
@@ -204,7 +204,7 @@ struct CourseCard: View {
                     }
                 } else {
                     Label("전 강의 수강 완료", systemImage: "checkmark")
-                        .font(.caption.weight(.medium))
+                        .font(.system(size:13,weight:.medium))
                         .foregroundStyle(.secondary)
                 }
 
@@ -215,7 +215,7 @@ struct CourseCard: View {
                         Image(systemName: "flag")
                             .font(.system(size: 10))
                         Text("목표 \(StudyDate.label(StudyDate.key(target), format: "M. d."))")
-                            .font(.caption.monospacedDigit())
+                            .font(.system(size:13).monospacedDigit())
                     }
                     .foregroundStyle(.secondary)
                 }
@@ -235,7 +235,7 @@ struct CourseCard: View {
                                 .font(.system(size: 12, weight: .medium).monospacedDigit())
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 8)
                         .foregroundStyle(Color.graphite)
                         .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cardBorderStrong, lineWidth: 0.75))
@@ -243,7 +243,7 @@ struct CourseCard: View {
                     .buttonStyle(.plain)
                 } else if !isFinished && !course.archived {
                     Text("남은 강의가 계획에 배치됨")
-                        .font(.caption)
+                        .font(.system(size:13))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
@@ -279,6 +279,7 @@ struct CourseCard: View {
         }
         .padding(18)
         .background(isFinished ? Color.cardMuted : Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius:IndexTokens.cardRadius).fill(Color.subject(course.subject).opacity(isFinished ? 0.025 : 0.04)).allowsHitTesting(false))
         .overlay(
             RoundedRectangle(cornerRadius: IndexTokens.cardRadius)
                 .stroke(isFinished ? Color.cardBorder.opacity(0.75) : Color.cardBorder, lineWidth: 1)
@@ -413,13 +414,13 @@ struct CourseDetail: View {
                                 Button { lessonPage = max(0, lessonPage - 1) } label: { Image(systemName: "chevron.left") }
                                     .disabled(lessonPage == 0)
                                 Text("\(lessonPage * 50 + 1)–\(min(course.total, (lessonPage + 1) * 50))")
-                                    .font(.caption.monospacedDigit())
+                                    .font(.system(size:13).monospacedDigit())
                                 Button { lessonPage += 1 } label: { Image(systemName: "chevron.right") }
                                     .disabled((lessonPage + 1) * 50 >= course.total)
                             }
                         }
                         Text("강의 번호를 누르면 수강 완료 또는 취소를 직접 전환합니다. 건너뛴 강의도 개별 관리할 수 있습니다.")
-                            .font(.caption)
+                            .font(.system(size:13))
                             .foregroundStyle(.secondary)
 
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 68), spacing: 8)], spacing: 8) {

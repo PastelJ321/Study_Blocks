@@ -124,8 +124,8 @@ public enum StudySchemaV1: VersionedSchema {
     public static var models: [any PersistentModel.Type] { [Course.self, LessonCompletion.self, StudyBlock.self, WeeklyGoal.self, RecurrenceRule.self, StudyEvent.self] }
 }
 public enum StudyMigrationPlan: SchemaMigrationPlan {
-    public static var schemas: [any VersionedSchema.Type] { [StudySchemaV1.self] }
-    public static var stages: [MigrationStage] { [] }
+    public static var schemas: [any VersionedSchema.Type] { [StudySchemaV1.self, StudySchemaV2.self, StudySchemaV3.self] }
+    public static var stages: [MigrationStage] { [.lightweight(fromVersion: StudySchemaV1.self, toVersion: StudySchemaV2.self), .lightweight(fromVersion: StudySchemaV2.self, toVersion: StudySchemaV3.self)] }
 }
 
 public enum StudyDate {

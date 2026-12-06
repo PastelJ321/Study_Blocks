@@ -1,0 +1,175 @@
+import AppKit
+
+#if DEBUG
+  @MainActor enum JourneySmoke {
+    static func views() -> [JourneySKView] {
+      func walk(_ v: NSView) -> [JourneySKView] {
+        (v as? JourneySKView).map { [$0] } ?? v.subviews.flatMap(walk)
+      }
+      return NSApp.windows.compactMap(\.contentView).flatMap(walk)
+    }
+    static func run(focus: FocusCoordinator, folder: URL) {
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let keys = ["journey.vehicle", "journey.route", "journey.camera", "journey.light"]
+      let original = keys.map { ($0, UserDefaults.standard.object(forKey: $0)) }
+      if focus.session != nil { focus.finish() }
+      // Only called with an explicitly isolated verification store, never ordinary user data.
+      if !focus.world.seaUnlocked {
+        let s = try! focus.store.startFocus(
+          block: nil, vehicle: .express, route: .countryside, camera: .follow, light: .day)
+        var c = FocusClock(running: true, uptime: 0, wall: s.startedAt)
+        c.sample(uptime: 1320, wall: s.startedAt.addingTimeInterval(1320))
+        try! focus.store.checkpointFocus(s, clock: c, state: "finished")
+        focus.reload()
+      }
+      if focus.store.blocks.isEmpty {
+        var d = BlockDraft()
+        d.title = "집중과 학습 완료 분리 검증"
+        d.subject = "영어"
+        _ = try! focus.store.addBlock(d)
+      }
+      focus.vehicle = .express
+      focus.camera = .follow
+      let beforeBlocks = focus.store.blocks.map { (id: $0.id, status: focus.store.status($0)) }
+      focus.start(block: focus.store.blocks.first)
+      let id = focus.session!.id
+      var report: [String: Any] = ["sessionID": id.uuidString]
+      var paused = 0.0
+      var hiddenFrames = 0
+      var hiddenElapsed = 0.0
+      func after(_ seconds: Double, _ body: @escaping @MainActor () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { body() }
+      }
+      after(4) {
+        report["initialViewState"] = views().map {
+          [
+            "visible": $0.window?.isVisible ?? false, "appHidden": NSApp.isHidden,
+            "paused": $0.isPaused, "scenePaused": $0.worldScene.isPaused,
+            "size": NSStringFromSize($0.bounds.size),
+          ] as [String: Any]
+        }
+        report["animatedBeforePause"] = views().contains { $0.frameUpdates > 5 }
+
+        report["initialSceneConfigured"] = views().contains {
+          $0.worldScene.children.reduce(0) { $0 + $1.children.count } > 6
+        }
+        focus.pause()
+        paused = focus.elapsed
+      }
+      after(7) {
+        report["pauseStable"] = abs(focus.elapsed - paused) < 0.1
+        focus.resume()
+      }
+      after(8) {
+        enum TestFailure: Error { case disk }
+        focus.store.saveOverride = { throw TestFailure.disk }
+        focus.save()
+        report["saveFailurePauses"] = !focus.running && focus.error != nil
+        focus.store.saveOverride = nil
+        focus.resume()
+        report["saveRetryRecovers"] = focus.running && focus.error == nil
+      }
+      after(10) {
+        let before = focus.elapsed
+        focus.configure(vehicle: .liner, route: .islands, camera: .deck, light: .sunset)
+        report["selectionContinuous"] = focus.elapsed >= before && focus.session?.id == id
+      }
+      after(13) {
+        focus.windows?.showMini()
+        report["miniSameSession"] = focus.session?.id == id
+      }
+      after(16) {
+        hiddenElapsed = focus.elapsed
+        focus.windows?.hide()
+        NSApp.hide(nil)
+      }
+      after(17) { hiddenFrames = views().reduce(0) { $0 + $1.frameUpdates } }
+      after(21) {
+        report["hiddenFramesStopped"] = views().reduce(0) { $0 + $1.frameUpdates } == hiddenFrames
+        report["elapsedWhileHidden"] = focus.elapsed
+        report["inactiveClockContinues"] = focus.elapsed > hiddenElapsed + 3
+        focus.windows?.showImmersive()
+        focus.configure(camera: .window)
+      }
+      after(27) {
+        report["cameraTransitionApplied"] = views().filter {
+          $0.window?.isVisible == true && $0.window?.title == "집중 여행"
+        }.allSatisfy { $0.worldScene.cameraSelection == .window }
+        focus.pause()
+        let elapsed = focus.elapsed
+        report["transferRecorded"] =
+          focus.session!.legs.contains { $0.vehicle.isTrain }
+          && focus.session!.legs.contains { !$0.vehicle.isTrain }
+        report["subjectSaved"] =
+          focus.subject(of: focus.session!) == focus.store.blocks.first?.subject
+        focus.finish()
+        report["finishedOnce"] =
+          (try? focus.store.focusSessions().filter { $0.id == id }.count) == 1
+        report["finishedState"] =
+          (try? focus.store.focusSessions().first { $0.id == id }?.state) ?? "missing"
+        report["elapsed"] = elapsed
+        report["blocksUnchanged"] = beforeBlocks.allSatisfy { original in
+          focus.store.blocks.first { $0.id == original.id }.map {
+            focus.store.status($0) == original.status
+          } == true
+        }
+        report["error"] = focus.error ?? ""
+        report["frames"] = views().map { $0.frameUpdates }
+        do {
+          try JSONSerialization.data(
+            withJSONObject: report, options: [.prettyPrinted, .sortedKeys]
+          ).write(to: folder.appendingPathComponent("smoke.json"))
+        } catch { NSLog("%@", error.localizedDescription) }
+        for (key, value) in original {
+          if let value {
+            UserDefaults.standard.set(value, forKey: key)
+          } else {
+            UserDefaults.standard.removeObject(forKey: key)
+          }
+        }
+        NSApp.terminate(nil)
+      }
+    }
+    static func recovery(focus: FocusCoordinator, mode: String, folder: URL) {
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      if mode == "write" {
+        focus.vehicle = .express
+        focus.camera = .follow
+        focus.start()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+          focus.tick()
+          focus.save()
+          let report: [String: Any] = [
+            "id": focus.session!.id.uuidString, "elapsed": focus.session!.elapsed,
+            "state": focus.session!.state,
+          ]
+          try? JSONSerialization.data(withJSONObject: report, options: .sortedKeys).write(
+            to: folder.appendingPathComponent("recovery-write.json"))
+          // Simulate a process exit without AppKit's normal final-save notification.
+          exit(0)
+        }
+      } else {
+        let recovered = focus.elapsed
+        let id = focus.session?.id.uuidString ?? ""
+        let state = focus.session?.state ?? "missing"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+          var report: [String: Any] = [
+            "id": id, "elapsed": focus.elapsed, "state": state, "clockPaused": !focus.running,
+            "offlineTimeExcluded": focus.elapsed == recovered, "count": focus.history.count,
+          ]
+          focus.resume()
+          NSWorkspace.shared.notificationCenter.post(
+            name: NSWorkspace.willSleepNotification, object: nil)
+          report["sleepPaused"] = !focus.running && focus.session?.state == "paused"
+          report["sleepReason"] = focus.session?.pauseReason ?? ""
+          focus.finish()
+          report["error"] = focus.error ?? ""
+          try? JSONSerialization.data(
+            withJSONObject: report, options: [.sortedKeys, .prettyPrinted]
+          ).write(to: folder.appendingPathComponent("recovery-read.json"))
+          NSApp.terminate(nil)
+        }
+      }
+    }
+  }
+#endif

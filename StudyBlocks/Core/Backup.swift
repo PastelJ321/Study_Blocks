@@ -236,6 +236,8 @@ public struct StudyEventRecord: Codable {
 }
 
 public struct StudyBackup: Codable {
+    public var focusDetails: [FocusDetailRecord]? = nil
+    public var focusSessions: [FocusSessionRecord]? = nil
     public var formatVersion: Int
     public var exportedAt: Date
     public var courses: [CourseRecord]
@@ -248,7 +250,9 @@ public struct StudyBackup: Codable {
 
 extension StudyStore {
     public func exportJSON() throws -> Data {
-        let backup = StudyBackup(formatVersion: 1, exportedAt: Date(), courses: courses.map(CourseRecord.init), completions: completions.map(LessonCompletionRecord.init), blocks: blocks.map(StudyBlockRecord.init), goals: goals.map(WeeklyGoalRecord.init), rules: rules.map(RecurrenceRuleRecord.init), events: events.map(StudyEventRecord.init))
+        var backup = StudyBackup(formatVersion: 3, exportedAt: Date(), courses: courses.map(CourseRecord.init), completions: completions.map(LessonCompletionRecord.init), blocks: blocks.map(StudyBlockRecord.init), goals: goals.map(WeeklyGoalRecord.init), rules: rules.map(RecurrenceRuleRecord.init), events: events.map(StudyEventRecord.init))
+        backup.focusSessions = try focusSessions().map(FocusSessionRecord.init)
+        backup.focusDetails = try focusDetails().map(FocusDetailRecord.init)
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601; encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(backup)
     }
@@ -256,7 +260,7 @@ extension StudyStore {
         guard data.count <= 20_000_000 else { throw StudyError.invalid("백업 파일은 20MB 이하만 가져올 수 있습니다.") }
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
         let b = try decoder.decode(StudyBackup.self, from: data)
-        guard b.formatVersion == 1 else { throw StudyError.invalid("지원하지 않는 백업 버전입니다.") }
+        guard [1, 2, 3].contains(b.formatVersion) else { throw StudyError.invalid("지원하지 않는 백업 버전입니다.") }
         func require(_ ok: Bool) throws { if !ok { throw StudyError.invalid("백업 데이터가 손상되었거나 서로 일치하지 않습니다.") } }
         func unique<T: Hashable>(_ values: [T]) -> Bool { Set(values).count == values.count }
         try require(b.courses.count + b.blocks.count + b.completions.count + b.goals.count + b.rules.count + b.events.count <= 100000)
@@ -281,11 +285,38 @@ extension StudyStore {
         for g in b.goals { try require(StudyDate.valid(g.week) && StudyDate.week(g.week) == g.week && !g.subject.isEmpty && (1...100000).contains(g.target) && !g.unit.isEmpty && BlockKind(rawValue: g.kindRaw) != nil && (g.courseID == nil || courses[g.courseID!] != nil)) }
         for r in b.rules { try require(StudyDate.valid(r.startDay) && !r.title.isEmpty && !r.subject.isEmpty && (0...365).contains(r.interval) && (r.interval > 0 || !r.weekdays.isEmpty) && r.weekdays.allSatisfy { (1...7).contains($0) }) }
         for e in b.events { try require(e.fromDay.map(StudyDate.valid) ?? true); try require(e.toDay.map(StudyDate.valid) ?? true) }
+        let focus = b.focusSessions ?? []
+        try require(b.formatVersion == 1 || b.focusSessions != nil)
+        try require(unique(focus.map(\.id)) && focus.count + b.courses.count + b.blocks.count + b.completions.count + b.goals.count + b.rules.count + b.events.count <= 100000)
+        try require(focus.filter { $0.state != "finished" }.count <= 1)
+        for record in focus { try record.validate(blockIDs: Set(b.blocks.map(\.id))) }
+        let details=b.focusDetails ?? []
+        try require(b.formatVersion<3 || b.focusDetails != nil)
+        try require(unique(details.map(\.id)) && details.count<=focus.count && details.count+focus.count+b.courses.count+b.blocks.count+b.completions.count+b.goals.count+b.rules.count+b.events.count<=100000)
+        for detail in details { try require(focus.contains {$0.id==detail.id} && !detail.subject.isEmpty && detail.subject.count<=32) }
         return b
     }
     public func restoreJSON(_ data: Data) throws {
         let b = try Self.inspectBackup(data)
+        let originals = try focusSessions().map { ($0, FocusSessionRecord($0)) }
+        let originalDetails = try focusDetails().map { ($0,$0.subject) }
+        do {
         try transaction {
+            let detailRecords=b.focusDetails ?? []
+            let currentDetails=try focusDetails()
+            for old in currentDetails where !detailRecords.contains(where:{$0.id==old.id}) {context.delete(old)}
+            for record in detailRecords {
+                if let old=currentDetails.first(where:{$0.id==record.id}) {old.subject=record.subject}
+                else {context.insert(FocusDetail(id:record.id,subject:record.subject))}
+            }
+            let currentFocus = try focusSessions()
+            let incomingFocus = b.focusSessions ?? []
+            let ids = Set(incomingFocus.map(\.id))
+            for old in currentFocus where !ids.contains(old.id) { context.delete(old) }
+            for record in incomingFocus {
+                if let old = currentFocus.first(where: { $0.id == record.id }) { record.apply(to: old) }
+                else { context.insert(record.model()) }
+            }
             let coursesByID = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, $0) })
             let incomingcourses = Set(b.courses.map(\.id))
             for old in courses where !incomingcourses.contains(old.id) { context.delete(old) }
@@ -388,6 +419,11 @@ extension StudyStore {
                     model.toDay = record.toDay
                 } else { context.insert(record.model()) }
             }
+        }
+        } catch {
+            for (model, record) in originals { record.apply(to: model, recoverRunning: false) }
+            for (model,subject) in originalDetails { model.subject=subject }
+            throw error
         }
     }
 }

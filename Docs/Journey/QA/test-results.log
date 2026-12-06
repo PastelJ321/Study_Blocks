@@ -1,0 +1,97 @@
+Test Suite 'All tests' started at 2026-12-06 14:58:54.189.
+Test Suite 'StudyBlocksPackageTests.xctest' started at 2026-12-06 14:58:54.191.
+Test Suite 'JourneyTests' started at 2026-12-06 14:58:54.191.
+Test Case '-[StudyCoreTests.JourneyTests testActualV1FileMigratesWithoutLosingStudyData]' started.
+Test Case '-[StudyCoreTests.JourneyTests testActualV1FileMigratesWithoutLosingStudyData]' passed (0.379 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testAllVehicleCameraAndRouteConfigurations]' started.
+Test Case '-[StudyCoreTests.JourneyTests testAllVehicleCameraAndRouteConfigurations]' passed (0.000 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testBackupFailureRestoresObservedJourneyValues]' started.
+Test Case '-[StudyCoreTests.JourneyTests testBackupFailureRestoresObservedJourneyValues]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testBackupV2RoundTripAndLegacyV1Import]' started.
+Test Case '-[StudyCoreTests.JourneyTests testBackupV2RoundTripAndLegacyV1Import]' passed (0.011 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testFocusNeverCompletesStudyAndCannotDuplicateActiveSession]' started.
+Test Case '-[StudyCoreTests.JourneyTests testFocusNeverCompletesStudyAndCannotDuplicateActiveSession]' passed (0.007 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testFocusSaveFailureRollsBackRecord]' started.
+Test Case '-[StudyCoreTests.JourneyTests testFocusSaveFailureRollsBackRecord]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testInvalidConfigurationAndFinishedSessionIdempotence]' started.
+Test Case '-[StudyCoreTests.JourneyTests testInvalidConfigurationAndFinishedSessionIdempotence]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testInvalidJourneyBackupRejectedBeforeMutation]' started.
+Test Case '-[StudyCoreTests.JourneyTests testInvalidJourneyBackupRejectedBeforeMutation]' passed (0.004 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testMonotonicPauseResumeAndWallClockCorrection]' started.
+Test Case '-[StudyCoreTests.JourneyTests testMonotonicPauseResumeAndWallClockCorrection]' passed (0.000 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSeoulMidnightAttribution]' started.
+Test Case '-[StudyCoreTests.JourneyTests testSeoulMidnightAttribution]' passed (0.000 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSleepAndRecoveryDoNotAccrueOfflineTime]' started.
+Test Case '-[StudyCoreTests.JourneyTests testSleepAndRecoveryDoNotAccrueOfflineTime]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSpatialProgressIsContinuousWhenChangingVehicle]' started.
+Test Case '-[StudyCoreTests.JourneyTests testSpatialProgressIsContinuousWhenChangingVehicle]' passed (0.000 seconds).
+Test Suite 'JourneyTests' passed at 2026-12-06 14:58:54.618.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.426 (0.428) seconds
+Test Suite 'JourneyWorldTests' started at 2026-12-06 14:58:54.618.
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalBelongsToSessionThatCrossedLocationAndSurvivesBackup]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalBelongsToSessionThatCrossedLocationAndSurvivesBackup]' passed (0.012 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalSnapshotsSurviveClockReorderingAndBackup]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalSnapshotsSurviveClockReorderingAndBackup]' passed (0.012 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testDiscoveriesHaveDatesAndAreNotDuplicatedAtCheckpoints]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testDiscoveriesHaveDatesAndAreNotDuplicatedAtCheckpoints]' passed (0.010 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testDuplicateSubjectMetadataIsRejectedBeforeRestore]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testDuplicateSubjectMetadataIsRejectedBeforeRestore]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testFailedRestorePreservesSubjectMetadata]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testFailedRestorePreservesSubjectMetadata]' passed (0.006 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testFiveDayAchievementRemainsAfterAWeekAndIgnoresDuplicateDays]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testFiveDayAchievementRemainsAfterAWeekAndIgnoresDuplicateDays]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testLiveElapsedReplacesCheckpointInsteadOfDoubleCounting]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testLiveElapsedReplacesCheckpointInsteadOfDoubleCounting]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testRealV2StoreMigratesToV3WithoutChangingFocusOrStudyData]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testRealV2StoreMigratesToV3WithoutChangingFocusOrStudyData]' passed (0.035 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testSessionAndSubjectInsertionAreAtomic]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testSessionAndSubjectInsertionAreAtomic]' passed (0.004 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testSubjectMetadataAndIndependentBlockCompletion]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testSubjectMetadataAndIndependentBlockCompletion]' passed (0.006 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testVehicleSelectionWithoutFocusTimeIsNotATraveledLeg]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testVehicleSelectionWithoutFocusTimeIsNotATraveledLeg]' passed (0.005 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testWorldContinuesAcrossSubjectsAndUnlocksPortAtBoundary]' started.
+Test Case '-[StudyCoreTests.JourneyWorldTests testWorldContinuesAcrossSubjectsAndUnlocksPortAtBoundary]' passed (0.009 seconds).
+Test Suite 'JourneyWorldTests' passed at 2026-12-06 14:58:54.733.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.114 (0.115) seconds
+Test Suite 'StudyCoreTests' started at 2026-12-06 14:58:54.733.
+Test Case '-[StudyCoreTests.StudyCoreTests testBackupRoundTripAndValidationAreAtomic]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testBackupRoundTripAndValidationAreAtomic]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseMetadataUpdatesLinkedBlocksAndKeepsCustomTitles]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseMetadataUpdatesLinkedBlocksAndKeepsCustomTitles]' passed (0.007 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseResizePreservesHistoryAndRequiresConfirmation]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseResizePreservesHistoryAndRequiresConfirmation]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseURLAndPlannedHelpers]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseURLAndPlannedHelpers]' passed (0.007 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testDiskPersistenceAfterNewContainer]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testDiskPersistenceAfterNewContainer]' passed (0.016 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testDuplicateCompletionAndUndoAcrossScreens]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testDuplicateCompletionAndUndoAcrossScreens]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testGeneralBlockAndIndependentProblemProgress]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testGeneralBlockAndIndependentProblemProgress]' passed (0.009 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testNextLessonAndFinalCompletion]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testNextLessonAndFinalCompletion]' passed (0.007 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testRecurringReviewDoesNotDuplicateAfterMoveOrArchive]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testRecurringReviewDoesNotDuplicateAfterMoveOrArchive]' passed (0.009 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testReorderAndMoveRetainSingleBlock]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testReorderAndMoveRetainSingleBlock]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testRolloverMovesIdentityAndCapsBacklog]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testRolloverMovesIdentityAndCapsBacklog]' passed (0.023 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSaveFailureRollsBackWholeOperation]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testSaveFailureRollsBackWholeOperation]' passed (0.006 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSeoulMidnightAndWeekBoundary]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testSeoulMidnightAndWeekBoundary]' passed (0.001 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSkippedLessonAndMultiplePlannedLectures]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testSkippedLessonAndMultiplePlannedLectures]' passed (0.006 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSuggestionsAreIdempotentAndRespectManualBlocks]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testSuggestionsAreIdempotentAndRespectManualBlocks]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testTrimmedHistorySurvivesBackupAndCanBeUndone]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testTrimmedHistorySurvivesBackupAndCanBeUndone]' passed (0.011 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testWeeklyQuantityAndUndo]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testWeeklyQuantityAndUndo]' passed (0.012 seconds).
+Test Suite 'StudyCoreTests' passed at 2026-12-06 14:58:54.897.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.162 (0.163) seconds
+Test Suite 'StudyBlocksPackageTests.xctest' passed at 2026-12-06 14:58:54.897.
+	 Executed 41 tests, with 0 failures (0 unexpected) in 0.701 (0.706) seconds
+Test Suite 'All tests' passed at 2026-12-06 14:58:54.897.
+	 Executed 41 tests, with 0 failures (0 unexpected) in 0.701 (0.707) seconds

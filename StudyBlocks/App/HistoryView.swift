@@ -85,10 +85,10 @@ struct HistoryView: View {
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(course?.title ?? "강좌") · \(c.lesson)강")
-                                        .font(.system(size: 14.5, weight: .medium))
+                                        .font(.system(size: 16, weight: .medium))
                                         .foregroundStyle(Color.graphite)
                                     Text("인강 수강 완료 · \(Self.timeString(c.completedAt))")
-                                        .font(.system(size: 11.5).monospacedDigit())
+                                        .font(.system(size: 13).monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }
 
@@ -101,7 +101,7 @@ struct HistoryView: View {
                                             Image(systemName: "arrow.up.right")
                                                 .font(.system(size: 9, weight: .semibold))
                                         }
-                                        .font(.system(size: 11.5, weight: .medium))
+                                        .font(.system(size: 13, weight: .medium))
                                         .foregroundStyle(.secondary)
                                     }
                                     .buttonStyle(.plain)
@@ -113,7 +113,7 @@ struct HistoryView: View {
                                     }
                                 } label: {
                                     Text("완료 취소")
-                                        .font(.system(size: 11.5, weight: .medium))
+                                        .font(.system(size: 13, weight: .medium))
                                         .foregroundStyle(.secondary)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 4)
@@ -122,7 +122,7 @@ struct HistoryView: View {
                                 .buttonStyle(.plain)
                             }
                             .padding(.trailing, 14)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 12)
                             .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
                             .overlay(RoundedRectangle(cornerRadius: IndexTokens.cardRadius).stroke(Color.cardBorder, lineWidth: 1))
                         }

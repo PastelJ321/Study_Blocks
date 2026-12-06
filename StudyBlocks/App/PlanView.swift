@@ -75,7 +75,7 @@ struct PlanView: View {
                         Button {
                             app.selectedDay = day
                         } label: {
-                            VStack(spacing: 10) {
+                            VStack(spacing: 12) {
                                 HStack(spacing: 4) {
                                     Text(StudyDate.label(day, format: "E"))
                                         .font(.system(size: 13, weight: isSelected || isToday ? .semibold : .regular))
@@ -86,9 +86,9 @@ struct PlanView: View {
                                 .foregroundStyle(isToday ? Color.studyAccent : .secondary)
 
                                 Text(StudyDate.label(day, format: "d"))
-                                    .font(.system(size: 23, weight: .semibold).monospacedDigit())
+                                    .font(.system(size: 25, weight: .medium).monospacedDigit())
                                     .foregroundStyle(isSelected ? Color.card : Color.graphite)
-                                    .frame(width: 38, height: 38)
+                                    .frame(width: 42, height: 42)
                                     .background(isSelected ? Color.graphite : .clear, in: Circle())
                                     .overlay(Circle().stroke(isToday ? Color.studyAccent : .clear, lineWidth: 1.5))
 
@@ -110,7 +110,7 @@ struct PlanView: View {
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                         .overlay(alignment: .trailing) {
                             if offset < 6 {
-                                Rectangle().fill(Color.cardBorder).frame(width: 1).padding(.vertical, 18)
+                                Rectangle().fill(Color.cardBorder).frame(width: 1,height:24).offset(y:33)
                             }
                         }
                         .modifier(DayDropModifier(enabled: !isSnapshotCapture) { sourceID in

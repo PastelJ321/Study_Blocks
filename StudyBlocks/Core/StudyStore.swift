@@ -39,7 +39,7 @@ public struct PlanSuggestion: Identifiable {
     public static let bundleID = "com.pastelj.studyblocks"
 
     public static func makeContainer(url: URL? = nil, inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: StudySchemaV1.self)
+        let schema = Schema(versionedSchema: StudySchemaV3.self)
         let config: ModelConfiguration
         if inMemory { config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none) }
         else {

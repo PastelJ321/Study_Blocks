@@ -7,6 +7,7 @@ import Combine
 
 @MainActor @Observable final class AppState {
     var store: StudyStore?
+    var focus: FocusCoordinator?
     var startupError: String?
     var error: String?
     var notice: String?
@@ -22,7 +23,7 @@ import Combine
         do {
             let args = ProcessInfo.processInfo.arguments
             let url = args.firstIndex(of: "--store-path").flatMap { args.indices.contains($0 + 1) ? URL(fileURLWithPath: args[$0 + 1]) : nil }
-            store = try StudyStore(container: StudyStore.makeContainer(url: url)); startupError = nil
+            store = try StudyStore(container: StudyStore.makeContainer(url: url)); focus = FocusCoordinator(store: store!); startupError = nil
         } catch { startupError = error.localizedDescription }
     }
     func perform(_ action: () throws -> Void) {
@@ -56,6 +57,19 @@ import Combine
     // Opt-in launch report for native app regression checks. No effect during ordinary use.
     func writeVerificationReport() {
         let args = ProcessInfo.processInfo.arguments
+        #if DEBUG
+        if let i = args.firstIndex(of: "--journey-smoke"), args.indices.contains(i+1), let j=args.firstIndex(of:"--store-path"), args.indices.contains(j+1), args[j+1].contains("/build/Journey/"), let focus {
+            DispatchQueue.main.asyncAfter(deadline: .now()+1) { self.page = .journey; JourneySmoke.run(focus:focus,folder:URL(fileURLWithPath:args[i+1])) }
+        }
+        for mode in ["write","read"] {
+            if let i=args.firstIndex(of:"--journey-recovery-\(mode)"),args.indices.contains(i+1),let j=args.firstIndex(of:"--store-path"),args.indices.contains(j+1),args[j+1].contains("/build/Journey/"),let focus {
+                DispatchQueue.main.asyncAfter(deadline:.now()+1) { JourneySmoke.recovery(focus:focus,mode:mode,folder:URL(fileURLWithPath:args[i+1])) }
+            }
+        }
+        if let i = args.firstIndex(of: "--journey-captures"), args.indices.contains(i+1) {
+            DispatchQueue.main.asyncAfter(deadline: .now()+1) { JourneyCapture.run(to: URL(fileURLWithPath: args[i+1])) }
+        }
+        #endif
         if let index = args.firstIndex(of: "--verification-report"), args.indices.contains(index + 1) {
             let reportPath = args[index + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
@@ -125,6 +139,9 @@ import Combine
                     }
                 }
             }
+            #if DEBUG
+            if let focus = self.focus { JourneyCapture.layouts(to: folder, focus: focus) }
+            #endif
             NSApp.terminate(nil)
         }
     }
@@ -132,10 +149,15 @@ import Combine
         guard let store else { return }
         let panel = NSSavePanel(); panel.allowedContentTypes = [.json]; panel.nameFieldStringValue = "공부블록-\(StudyDate.key()).json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        if let focus, focus.session != nil {
+            focus.error=nil;focus.tick();focus.save()
+            guard focus.error == nil else {error=focus.error;return}
+        }
         perform { try store.exportJSON().write(to: url, options: .atomic); notice = "백업을 저장했습니다." }
     }
     func importBackup() {
         guard let store else { return }
+        guard focus?.session == nil else { error = "여행을 종료한 뒤 백업을 가져와 주세요."; return }
         let panel = NSOpenPanel(); panel.allowedContentTypes = [.json]; panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         perform {
@@ -143,20 +165,20 @@ import Combine
             guard size <= 20_000_000 else { throw StudyError.invalid("백업 파일은 20MB 이하만 가져올 수 있습니다.") }
             let data = try Data(contentsOf: url), b = try StudyStore.inspectBackup(data)
             let alert = NSAlert(); alert.messageText = "백업으로 복원할까요?"
-            alert.informativeText = "현재 데이터를 강좌 \(b.courses.count)개, 학습 블록 \(b.blocks.count)개로 교체합니다. 현재 데이터는 복원 전 백업으로 보관합니다."
+            alert.informativeText = "현재 데이터를 강좌 \(b.courses.count)개, 학습 블록 \(b.blocks.count)개, 여행 기록 \(b.focusSessions?.count ?? 0)개로 교체합니다. 현재 데이터는 복원 전 백업으로 보관합니다."
             alert.addButton(withTitle: "복원"); alert.addButton(withTitle: "취소")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             let folder = URL.applicationSupportDirectory.appendingPathComponent(StudyStore.bundleID).appendingPathComponent("Backups")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let backup = folder.appendingPathComponent("before-restore-\(UUID().uuidString).json")
             try store.exportJSON().write(to: backup, options: .atomic)
-            try store.restoreJSON(data); undoAction = nil; notice = "백업을 복원했습니다."
+            try store.restoreJSON(data); focus?.reload(); undoAction = nil; notice = "백업을 복원했습니다."
         }
     }
 }
 
 enum Page: String, CaseIterable, Identifiable {
-    case today = "오늘", courses = "강좌", plan = "계획", history = "기록"
+    case today = "오늘", courses = "강좌", plan = "계획", history = "기록", journey = "여행"
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -164,11 +186,13 @@ enum Page: String, CaseIterable, Identifiable {
         case .courses: "play.rectangle.on.rectangle"
         case .plan: "calendar"
         case .history: "clock.arrow.circlepath"
+        case .journey: "sun.horizon"
         }
     }
 }
 
 @main struct StudyBlocksApp: App {
+    @NSApplicationDelegateAdaptor(StudyAppDelegate.self) private var delegate
     @State private var app = AppState()
     @AppStorage("appearance") private var appearance = "system"
     var body: some Scene {
@@ -177,6 +201,7 @@ enum Page: String, CaseIterable, Identifiable {
                 .frame(minWidth: 800, minHeight: 580)
                 .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
                 .tint(.studyAccent)
+                .onAppear { delegate.app = app }
         }
         .defaultSize(width: 1180, height: 800)
         .commands {
@@ -196,6 +221,12 @@ enum Page: String, CaseIterable, Identifiable {
                 Button("오늘로 이동") { app.selectedDay = StudyDate.key(); app.page = .today }.keyboardShortcut("t")
             }
             CommandGroup(replacing: .appSettings) { Button("설정…") { app.showSettings = true }.keyboardShortcut(",") }
+        }
+        MenuBarExtra {
+            if let focus = app.focus { JourneyMenu(focus: focus) }
+        } label: {
+            if let focus = app.focus, focus.session != nil { Label(focus.timeText, systemImage: "sun.horizon") }
+            else { Image(systemName: "sun.horizon") }
         }
     }
 }
@@ -369,7 +400,7 @@ struct RootView: View {
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundStyle(Color.graphite)
                                 Text("학습량 · 진도 플래너")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: 12))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -501,6 +532,7 @@ struct RootView: View {
                             case .courses: CoursesView(app: app, store: store)
                             case .plan: PlanView(app: app, store: store)
                             case .history: HistoryView(app: app, store: store)
+                            case .journey: if let focus = app.focus { JourneyHome(focus: focus) }
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -700,7 +732,7 @@ struct SnapshotShellView: View {
                             .font(.system(size: 16, weight: .bold))
                             .foregroundStyle(Color.graphite)
                         Text("학습량 · 진도 플래너")
-                            .font(.system(size: 11))
+                            .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -808,6 +840,7 @@ struct SnapshotShellView: View {
                     case .courses: CoursesView(app: app, store: store)
                     case .plan: PlanView(app: app, store: store)
                     case .history: HistoryView(app: app, store: store)
+                            case .journey: if let focus = app.focus { JourneyHome(focus: focus) }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
