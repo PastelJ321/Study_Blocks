@@ -7,6 +7,13 @@ import XCTest
   func store() throws -> StudyStore {
     try StudyStore(container: StudyStore.makeContainer(inMemory: true))
   }
+  func fixtureFocus(_ store:StudyStore,block:StudyBlock?,vehicle:JourneyVehicle,route:JourneyRoute,camera:JourneyCamera,light:JourneyLight,goal:Double?=nil,subject:String="기타") throws -> FocusSession {
+    if !(try store.voyage()).canUse(vehicle) {
+      var state=try store.voyage();state.position = .init(node:vehicle.isTrain ? "forest" : "port");state.vehicle=vehicle;state.stopRemaining=0
+      try store.transaction {try store.replaceVoyage(state:state,logs:store.voyageLogs())}
+    }
+    return try store.startFocus(block:block,vehicle:vehicle,route:route,camera:camera,light:light,goal:goal,subject:subject)
+  }
   func testMonotonicPauseResumeAndWallClockCorrection() {
     let date = StudyDate.date("2026-12-04")
     var c = FocusClock(running: true, uptime: 100, wall: date)
@@ -32,12 +39,12 @@ import XCTest
     var d = BlockDraft()
     d.title = "학습량은 따로 완료"
     let block = try s.addBlock(d)
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: block, vehicle: .express, route: .coast, camera: .window, light: .day)
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
     c.sample(uptime: 3600, wall: f.startedAt.addingTimeInterval(3600))
     XCTAssertThrowsError(
-      try s.startFocus(block: nil, vehicle: .yacht, route: .islands, camera: .deck, light: .day))
+      try fixtureFocus(s,block: nil, vehicle: .yacht, route: .islands, camera: .deck, light: .day))
     try s.checkpointFocus(f, clock: c, state: "finished")
     XCTAssertEqual(s.status(block), .pending)
     XCTAssertEqual((try s.focusSessions()).count, 1)
@@ -45,7 +52,7 @@ import XCTest
   }
   func testSleepAndRecoveryDoNotAccrueOfflineTime() throws {
     let s = try store()
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .liner, route: .ocean, camera: .deck, light: .night)
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
     c.setRunning(false, uptime: 50, wall: f.startedAt.addingTimeInterval(50))
@@ -59,7 +66,7 @@ import XCTest
   }
   func testFocusSaveFailureRollsBackRecord() throws {
     let s = try store()
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .steam, route: .countryside, camera: .wide, light: .sunset)
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
     c.sample(uptime: 20, wall: f.startedAt.addingTimeInterval(20))
@@ -74,7 +81,7 @@ import XCTest
   }
   func testBackupV2RoundTripAndLegacyV1Import() throws {
     let s = try store()
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .sailboat, route: .islands, camera: .follow, light: .sunset)
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
     c.sample(uptime: 35, wall: f.startedAt.addingTimeInterval(35))
@@ -93,7 +100,7 @@ import XCTest
   }
   func testInvalidJourneyBackupRejectedBeforeMutation() throws {
     let s = try store()
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .express, route: .coast, camera: .follow, light: .day)
     var backup = try StudyStore.inspectBackup(s.exportJSON())
     backup.focusSessions![0].elapsed = 100
@@ -123,7 +130,7 @@ import XCTest
     let upgraded = try StudyStore(container: StudyStore.makeContainer(url: url))
     XCTAssertEqual(upgraded.courses.first?.id, id)
     XCTAssertEqual(upgraded.completions.first?.lesson, 12)
-    let f = try upgraded.startFocus(
+    let f = try fixtureFocus(upgraded,
       block: nil, vehicle: .ferry, route: .islands, camera: .deck, light: .day)
     XCTAssertNotNil(f.id)
     XCTAssertEqual(upgraded.courses.count, 1)
@@ -150,7 +157,7 @@ extension JourneyTests {
   }
   func testBackupFailureRestoresObservedJourneyValues() throws {
     let s = try store()
-    let f = try s.startFocus(
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .express, route: .coast, camera: .follow, light: .day)
     let data = try s.exportJSON()
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
@@ -166,8 +173,8 @@ extension JourneyTests {
   func testInvalidConfigurationAndFinishedSessionIdempotence() throws {
     let s = try store()
     XCTAssertThrowsError(
-      try s.startFocus(block: nil, vehicle: .express, route: .ocean, camera: .deck, light: .day))
-    let f = try s.startFocus(
+      try fixtureFocus(s,block: nil, vehicle: .express, route: .ocean, camera: .deck, light: .day))
+    let f = try fixtureFocus(s,
       block: nil, vehicle: .yacht, route: .islands, camera: .deck, light: .day)
     var c = FocusClock(running: true, uptime: 0, wall: f.startedAt)
     c.sample(uptime: 20, wall: f.startedAt.addingTimeInterval(20))

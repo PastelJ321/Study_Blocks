@@ -8,9 +8,18 @@ import XCTest
   func store() throws -> StudyStore {
     try StudyStore(container: StudyStore.makeContainer(inMemory: true))
   }
+  func prepare(_ store:StudyStore, vehicle:JourneyVehicle) throws {
+    var state=try store.voyage()
+    if !state.canUse(vehicle) {
+      state.position = .init(node:vehicle.isTrain ? "forest" : "port")
+      state.vehicle=vehicle;state.stopRemaining=0
+      try store.transaction {try store.replaceVoyage(state:state,logs:store.voyageLogs())}
+    }
+  }
   @discardableResult func session(
     _ store: StudyStore, seconds: Double, vehicle: JourneyVehicle = .express, subject: String = "수학"
   ) throws -> FocusSession {
+    try prepare(store,vehicle:vehicle)
     let s = try store.startFocus(
       block: nil, vehicle: vehicle, route: vehicle.isTrain ? .countryside : .islands,
       camera: .follow, light: .day, subject: subject)
@@ -29,7 +38,7 @@ import XCTest
       block: b, vehicle: .steam, route: .countryside, camera: .window, light: .day, subject: "수학")
     XCTAssertEqual(store.focusSubject(s, details: try store.focusDetails()), "국어")
     XCTAssertEqual(store.status(b), .pending)
-    XCTAssertEqual(try StudyStore.inspectBackup(store.exportJSON()).formatVersion, 3)
+    XCTAssertEqual(try StudyStore.inspectBackup(store.exportJSON()).formatVersion, 4)
   }
   func testSessionAndSubjectInsertionAreAtomic() throws {
     let store = try store()
@@ -181,7 +190,7 @@ extension JourneyWorldTests {
 }
 
 extension JourneyWorldTests {
-  func testDiscoveriesHaveDatesAndAreNotDuplicatedAtCheckpoints() throws {
+  func testLegacyDiscoveryMetadataSurvivesCheckpointsAndBackup() throws {
     let store = try store()
     let s = try store.startFocus(
       block: nil, vehicle: .express, route: .countryside, camera: .follow, light: .day)
@@ -189,6 +198,7 @@ extension JourneyWorldTests {
     var c = FocusClock(running: true, uptime: 0, wall: start)
     c.sample(uptime: 365, wall: start.addingTimeInterval(365))
     try store.checkpointFocus(s, clock: c, state: "running", now: start.addingTimeInterval(365))
+    try store.focusTransaction(s) {try store.annotateJourneyArrivals(s,now:start.addingTimeInterval(365))}
     let first = try XCTUnwrap(s.legs.first?.discoveries?["lake"])
     XCTAssertEqual(first.timeIntervalSince(start), 360, accuracy: 0.01)
     c.sample(uptime: 400, wall: start.addingTimeInterval(400))

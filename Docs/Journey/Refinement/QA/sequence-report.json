@@ -1,0 +1,128 @@
+[
+  {
+    "biome" : "forest",
+    "edge" : "",
+    "km" : 0,
+    "minutes" : 0,
+    "node" : "forest",
+    "totalKm" : 0,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "forest",
+    "edge" : "forest-lake",
+    "km" : 18,
+    "minutes" : 15,
+    "node" : "forest",
+    "totalKm" : 18,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "meadow",
+    "edge" : "forest-lake",
+    "km" : 36,
+    "minutes" : 30,
+    "node" : "forest",
+    "totalKm" : 36,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "lake",
+    "edge" : "forest-lake",
+    "km" : 72,
+    "minutes" : 60,
+    "node" : "forest",
+    "totalKm" : 72,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "forest",
+    "edge" : "lake-mountain",
+    "km" : 47.700000000000003,
+    "minutes" : 120,
+    "node" : "lake",
+    "totalKm" : 143.69999999999999,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "coast",
+    "edge" : "mountain-harbor",
+    "km" : 79.400000000000006,
+    "minutes" : 240,
+    "node" : "mountain",
+    "totalKm" : 287.39999999999998,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "meadow",
+    "edge" : "meadow-market",
+    "km" : 15.9,
+    "minutes" : 480,
+    "node" : "meadow",
+    "totalKm" : 573.89999999999998,
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "harbor",
+    "edge" : "",
+    "km" : 0,
+    "minutes" : 0,
+    "node" : "harbor",
+    "totalKm" : 0,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "coast",
+    "edge" : "harbor-port",
+    "km" : 8,
+    "minutes" : 15,
+    "node" : "harbor",
+    "totalKm" : 8,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "harbor",
+    "edge" : "port-lighthouse",
+    "km" : 1.6000000000000001,
+    "minutes" : 30,
+    "node" : "port",
+    "totalKm" : 15.6,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "harbor",
+    "edge" : "port-lighthouse",
+    "km" : 17.600000000000001,
+    "minutes" : 60,
+    "node" : "port",
+    "totalKm" : 31.600000000000001,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "islands",
+    "edge" : "port-lighthouse",
+    "km" : 49.600000000000001,
+    "minutes" : 120,
+    "node" : "port",
+    "totalKm" : 63.600000000000001,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "islands",
+    "edge" : "lighthouse-archipelago",
+    "km" : 31.466666666666665,
+    "minutes" : 240,
+    "node" : "lighthouse",
+    "totalKm" : 127.46666666666667,
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "coast",
+    "edge" : "lighthouse-archipelago",
+    "km" : 159.46666666666667,
+    "minutes" : 480,
+    "node" : "lighthouse",
+    "totalKm" : 255.46666666666667,
+    "vehicle" : "ferry"
+  }
+]

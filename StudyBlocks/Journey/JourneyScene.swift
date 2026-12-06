@@ -36,6 +36,22 @@ import SwiftUI
   private var backgroundArt = SKSpriteNode(), forests: [SKSpriteNode] = [],
     vehicle = SKSpriteNode(), reflection = SKSpriteNode()
   private var verge: [SKSpriteNode] = []
+  private var nearTrees: [SKSpriteNode] = []
+  private var sample: WorldSceneSample?
+  private var transition: SKSpriteNode?
+  // Overlap the painted tiles and fade their edges; source paintings are not seamless textures.
+  private let tileFade = SKShader(source: """
+    void main() {
+      vec4 paint = texture2D(u_texture, v_tex_coord);
+      float edge = smoothstep(0.0, 0.08, v_tex_coord.x)
+                 * smoothstep(0.0, 0.08, 1.0 - v_tex_coord.x);
+      gl_FragColor = paint * edge;
+    }
+    """)
+  private var landmarkSprite = SKSpriteNode()
+  private var trackBase: CGFloat {
+    size.height * (viewMode == .window ? 0.04 : (sample?.event == .bridge ? 0.34 : 0.18))
+  }
   private let stage = SKNode(), framing = SKNode(), moving = SKNode(), weather = SKNode()
   private var waves: [SKShapeNode] = [], sleepers: [SKShapeNode] = [], steam: [SKShapeNode] = [],
     grass: [SKShapeNode] = []
@@ -62,13 +78,14 @@ import SwiftUI
       render(at: anchor)
     }
   }
-  func sync(
+  @discardableResult func sync(
     vehicle: JourneyVehicle, route: JourneyRoute, view: JourneyCamera, light: JourneyLight,
     elapsed: Double, running: Bool, reduceMotion: Bool, region: String = "forest",
-    nextTitle: String = "", approach: Double? = nil
-  ) {
+    nextTitle: String = "", approach: Double? = nil, sample: WorldSceneSample? = nil
+  ) -> Bool {
     let next =
       "\(vehicle.rawValue)/\(route.rawValue)/\(view.rawValue)/\(light.rawValue)/\(region)/\(nextTitle)"
+    self.sample = sample
     self.region = region
     self.nextTitle = nextTitle
     self.approach = approach
@@ -80,13 +97,32 @@ import SwiftUI
     self.reduceMotion = reduceMotion
     anchor = elapsed
     uptime = ProcessInfo.processInfo.systemUptime
-    if key != next {
-      key = next
+    let sceneKey =
+      next
+      + "/\(sample?.biome.rawValue ?? "legacy")/\((sample?.seed ?? 0)%4)/\(sample?.event?.rawValue ?? "none")"
+    let changed = key != sceneKey
+    if changed {
+      transition?.removeFromParent()
+      transition = nil
+      let previous = !key.isEmpty && running && !reduceMotion ? self.view?.texture(from: self) : nil
+      key = sceneKey
       build()
-      stage.alpha = running && !reduceMotion ? 0 : 1
-      if running && !reduceMotion { stage.run(.fadeIn(withDuration: 0.45)) }
+      if let previous {
+        let image = SKSpriteNode(texture: previous)
+        image.size = size
+        image.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        image.zPosition = 100
+        addChild(image)
+        transition = image
+        image.run(
+          .sequence([
+            .fadeOut(withDuration: 0.8), .removeFromParent(),
+            .run { [weak self] in self?.transition = nil },
+          ]))
+      }
     }
     render(at: elapsed)
+    return changed
   }
   @discardableResult private func shape(
     _ path: CGPath, fill: UInt32, stroke: UInt32? = nil, width: CGFloat = 1, parent: SKNode? = nil
@@ -118,6 +154,7 @@ import SwiftUI
     moving.removeAllChildren()
     forests = []
     verge = []
+    nearTrees = []
     waves = []
     sleepers = []
     steam = []
@@ -127,30 +164,47 @@ import SwiftUI
     let rail = chosen.isTrain
     let window = viewMode == .window
     let forward = viewMode == .forward
-    backgroundArt = SKSpriteNode(
-      imageNamed: forward
-        ? "JourneyForward"
-        : route == .ocean
-          ? (light == .night ? "JourneyNight" : "JourneyOcean")
-          : route == .countryside ? "JourneyHorizon" : "JourneyCoast")
+    let profile = JourneySceneCatalog.scenes[
+      sample?.biome
+        ?? (route == .countryside
+          ? .forest : route == .ocean ? .ocean : route == .islands ? .islands : .coast)]!
+    let background =
+      forward
+      ? ((sample?.biome == .coast || sample?.biome == .harbor)
+        ? "JourneyForwardCoast" : "JourneyForward")
+      : light == .night && sample?.biome == .ocean ? "JourneyNight" : profile.background
+    backgroundArt = SKSpriteNode(imageNamed: background)
+    backgroundArt.color = .white
+    backgroundArt.colorBlendFactor = profile.fog
     let aspect = backgroundArt.texture!.size().width / backgroundArt.texture!.size().height
     backgroundArt.size = CGSize(width: max(w * 1.3, h * aspect), height: max(h, w * 1.3 / aspect))
+    if viewMode != .wide && !forward {
+      backgroundArt.size.width *= 1.13
+      backgroundArt.size.height *= 1.13
+    }
     backgroundArt.position = CGPoint(x: w / 2, y: h / 2)
     stage.addChild(backgroundArt)
-    if rail && route == .countryside && !forward {
+    if rail && !forward,
+      let midground = (sample?.event == .village ? "JourneyForest" : profile.midground)
+    {
       for _ in 0..<3 {
-        let n = SKSpriteNode(imageNamed: "JourneyForest")
+        let n = SKSpriteNode(imageNamed: midground)
+        n.shader = tileFade
         n.anchorPoint = CGPoint(x: 0, y: 0)
-        n.size = CGSize(width: h * 3.6, height: h * 1.2)
-        n.position.y = h * 0.12
+        let height = h * (viewMode == .wide ? 0.38 : midground == "JourneyForest" ? 0.8 : 0.65)
+        let aspect = n.texture!.size().width / n.texture!.size().height
+        n.size = CGSize(width: height * aspect, height: height)
+        n.position.y = h * 0.17
         stage.addChild(n)
         forests.append(n)
       }
     }
     if rail {
       if !forward {
-        let base = h * (window ? 0.04 : 0.18)
-        _ = rect(CGRect(x: 0, y: 0, width: w, height: base + 12), 0x7C8867)
+        let base = trackBase
+        if sample?.event != .bridge {
+          _ = rect(CGRect(x: 0, y: 0, width: w, height: base + 12), 0x7C8867)
+        }
         _ = rect(CGRect(x: 0, y: base - 8, width: w, height: 19), 0xABA18A)
         for _ in 0..<65 {
           let n = SKShapeNode(rectOf: CGSize(width: 5, height: 15))
@@ -163,7 +217,7 @@ import SwiftUI
           _ = line(
             [CGPoint(x: 0, y: base + dy), CGPoint(x: w, y: base + dy)], color: 0xC0C5B7, width: 2)
         }
-        for i in 0..<100 {
+        for i in 0..<(sample?.event == .bridge ? 0 : 100) {
           let x = CGFloat(i) * w / 100
           let y = CGFloat((i * 37) % 100) / 100 * max(1, base - 18)
           let n = line(
@@ -191,6 +245,16 @@ import SwiftUI
         waves.append(n)
       }
     }
+    landmarkSprite = SKSpriteNode()
+    if !rail && sample?.event == .lighthouse {
+      landmarkSprite = SKSpriteNode(imageNamed: "JourneyLighthouse")
+      landmarkSprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+      let height = h * (chosen == .yacht || chosen == .sailboat ? 0.36 : 0.24)
+      let ratio = landmarkSprite.texture!.size().width / landmarkSprite.texture!.size().height
+      landmarkSprite.size = CGSize(width: height * ratio, height: height)
+      landmarkSprite.position.y = h * 0.34
+      stage.addChild(landmarkSprite)
+    }
     if viewMode == .follow || viewMode == .wide {
       vehicle = SKSpriteNode(texture: JourneyArt.vehicle(chosen))
       let width = w * (viewMode == .wide ? 0.37 : 0.72)
@@ -198,7 +262,7 @@ import SwiftUI
       vehicle.size = CGSize(width: width, height: width * t.height / t.width)
       vehicle.position = CGPoint(
         x: w * 0.53,
-        y: rail ? h * 0.18 + vehicle.size.height * 0.48 : h * 0.24 + vehicle.size.height * 0.40)
+        y: rail ? trackBase + vehicle.size.height * 0.48 : h * 0.24 + vehicle.size.height * 0.40)
       if !rail {
         reflection = SKSpriteNode(texture: vehicle.texture)
         reflection.size = vehicle.size
@@ -234,32 +298,38 @@ import SwiftUI
       sign.fontColor = JourneyArt.color(0x253F36)
       sign.position = CGPoint(x: 0, y: painted.size.height * 0.21)
       station.addChild(sign)
-      station.position.y = h * 0.19
+      station.position.y = trackBase + h * 0.01
       stage.addChild(station)
     }
-    if route == .coast && rail && !forward {
-      for i in 0..<7 {
-        let x = CGFloat(i) * w / 6
-        let p = CGMutablePath()
-        p.move(to: CGPoint(x: x - 70, y: 0))
-        p.addCurve(
-          to: CGPoint(x: x + 70, y: 0), control1: CGPoint(x: x - 68, y: h * 0.20),
-          control2: CGPoint(x: x + 68, y: h * 0.20))
-        let arch = shape(p, fill: 0xB0A18B, stroke: 0xB0A18B, width: 18)
-        arch.fillColor = .clear
-      }
+    if rail && !forward && sample?.event == .bridge {
+      let bridge = SKSpriteNode(imageNamed: "JourneyBridge")
+      bridge.anchorPoint = CGPoint(x: 0.5, y: 1)
+      bridge.size = CGSize(width: w * 1.1, height: h * 0.48)
+      bridge.position = CGPoint(x: w / 2, y: trackBase + h * 0.48 * 0.18)
+      stage.insertChild(bridge, at: 1)
     }
-    if rail && !forward {
+    if rail && !forward && sample?.event != .bridge {
       let texture = SKTexture(
         rect: CGRect(x: 0, y: 0, width: 1, height: 0.10),
         in: SKTexture(imageNamed: "JourneyForest"))
-      let height = max(12, h * (window ? 0.04 : 0.18) - 6)
+      let height = max(12, (sample?.event == .bridge ? 10 : trackBase - 6))
       for _ in 0..<3 {
         let n = SKSpriteNode(texture: texture)
         n.anchorPoint = .zero
         n.size = CGSize(width: max(w, height * 26), height: height)
         stage.addChild(n)
         verge.append(n)
+      }
+    }
+    if rail && !forward && (sample?.seed ?? 0) % 3 == 0, let foreground = profile.foreground {
+      for _ in 0..<1 {
+        let tree = SKSpriteNode(imageNamed: foreground)
+        tree.anchorPoint = .zero
+        tree.size = CGSize(width: w * 1.12, height: h * 1.17)
+        tree.position = CGPoint(x: -w * 0.06, y: -h * 0.07)
+        tree.alpha = 0.78
+        stage.addChild(tree)
+        nearTrees.append(tree)
       }
     }
     if window { buildWindow() }
@@ -284,7 +354,12 @@ import SwiftUI
     }
     tint = SKSpriteNode(color: JourneyArt.color(light == .night ? 0x102746 : 0xDE926A), size: size)
     tint.position = CGPoint(x: w / 2, y: h / 2)
-    tint.alpha = light == .night ? (route == .ocean ? 0.05 : 0.64) : light == .sunset ? 0.18 : 0
+    tint.alpha =
+      light == .night
+      ? (route == .ocean ? 0.05 : 0.64)
+      : light == .sunset
+        ? CGFloat(0.18 + 0.35 * (0.5 + 0.5 * sin((sample?.distance ?? 0) * 0.012 - Double.pi / 2)))
+        : 0
     weather.addChild(tint)
     if light == .night && route != .ocean {
       for i in 0..<95 {
@@ -331,17 +406,29 @@ import SwiftUI
     let w = size.width
     let h = size.height
     let t = reduceMotion ? 0 : seconds
-    let phase = t * chosen.speed
-    backgroundArt.position.x = viewMode == .forward ? w / 2 : w / 2 + sin(t * 0.002) * w * 0.13
+    let phase =
+      sample.map {
+        ($0.distance
+          + (running && $0.moving
+            ? max(0, t - anchor) * chosen.virtualKilometersPerHour / 3600 : 0))
+          * 420
+      } ?? (t * chosen.speed)
+    backgroundArt.position.x =
+      viewMode == .forward ? w / 2 : w / 2 + sin(phase * 0.00008) * w * 0.13
+    landmarkSprite.position.x = w * (1.2 - CGFloat(sample?.eventProgress ?? 0) * 1.4)
     for (i, n) in forests.enumerated() {
       n.position.x =
-        CGFloat(i - 1) * n.size.width
-        - CGFloat(phase * 1.6).truncatingRemainder(dividingBy: n.size.width)
+        CGFloat(i - 1) * n.size.width * 0.85
+        - CGFloat(phase * 1.6).truncatingRemainder(dividingBy: n.size.width * 0.85)
     }
     for (i, n) in verge.enumerated() {
       n.position.x =
         CGFloat(i - 1) * n.size.width
         - CGFloat(phase * 5).truncatingRemainder(dividingBy: n.size.width)
+    }
+    for (i, n) in nearTrees.enumerated() {
+      n.position.x = -w * 0.06 + sin(phase * 0.00012) * w * 0.025
+      n.zRotation = sin(t * 0.3 + Double(i)) * 0.003
     }
     if viewMode == .forward {
       for (i, n) in sleepers.enumerated() {
@@ -358,11 +445,12 @@ import SwiftUI
         n.position = CGPoint(
           x: CGFloat(i) * w / CGFloat(sleepers.count)
             - CGFloat(phase * 7).truncatingRemainder(dividingBy: w / CGFloat(sleepers.count)),
-          y: h * (viewMode == .window ? 0.04 : 0.18))
+          y: trackBase)
       }
     }
-    let tunnelPhase = t.truncatingRemainder(dividingBy: 150)
-    tunnel.alpha = region == "mountain" ? CGFloat(max(0, 1 - abs(tunnelPhase - 75) / 9)) * 0.90 : 0
+
+    tunnel.alpha =
+      sample?.event == .tunnel ? CGFloat(sin((sample?.eventProgress ?? 0) * Double.pi)) * 0.94 : 0
     station.isHidden = approach == nil || approach! > 60
     if let approach { station.position.x = w * 0.5 + CGFloat(approach - 22) * w / 35 }
     for (i, n) in grass.enumerated() {
@@ -377,10 +465,11 @@ import SwiftUI
       reflection.xScale = 1 + sin(t) * 0.006
     } else {
       vehicle.position.y =
-        h * 0.18 + vehicle.size.height * 0.48 + sin(t * 6) * (chosen == .steam ? 0.8 : 0.28)
+        trackBase + vehicle.size.height * 0.48 + sin(t * 6)
+        * (chosen == .steam ? 0.8 : chosen == .passenger ? 0.5 : chosen == .bullet ? 0.16 : 0.28)
     }
     for (i, n) in waves.enumerated() {
-      n.position.x = sin(t * 0.15 + Double(i)) * 18
+      n.position.x = sin(t * 0.15 + Double(i)) * (8 + CGFloat(32 - i))
       n.alpha = 0.10 + CGFloat(sin(t * 0.4 + Double(i)) * 0.035)
     }
     for (i, n) in steam.enumerated() {
@@ -395,6 +484,10 @@ import SwiftUI
       weather.childNode(withName: "cloud\(i)")?.position.x =
         (CGFloat(i) * w / 3 + CGFloat(t) * 2).truncatingRemainder(dividingBy: w + 200) - 100
     }
+  }
+  func discardTransition() {
+    transition?.removeFromParent()
+    transition = nil
   }
   func stageSettledForCapture() {
     stage.removeAllActions()
@@ -422,6 +515,9 @@ struct JourneyCanvas: NSViewRepresentable {
   let renderer = SKView(frame: CGRect(x: 0, y: 0, width: 640, height: 400))
   private var tokens: [NSObjectProtocol] = []
   private var enabled = false
+  private weak var focus: FocusCoordinator?
+  private var animate = true
+  private var staticFrame: DispatchWorkItem?
   var frameUpdates: Int { worldScene.frameUpdates }
   var isPaused: Bool {
     get { renderer.isPaused }
@@ -439,19 +535,42 @@ struct JourneyCanvas: NSViewRepresentable {
   convenience init() { self.init(frame: CGRect(x: 0, y: 0, width: 640, height: 400)) }
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
   func configure(_ f: FocusCoordinator, animate: Bool) {
-    let visible = window?.isVisible == true && window?.isMiniaturized != true && !NSApp.isHidden
+    focus = f
+    self.animate = animate
+    let visible =
+      window?.isVisible == true && window?.isMiniaturized != true
+      && window?.occlusionState.contains(.visible) != false && !NSApp.isHidden
     let reduce = f.reducedMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     enabled = f.running && animate && !reduce
     if visible || !worldScene.hasArtwork {
-      let seconds = f.world.seconds(rail: f.vehicle.isTrain)
-      worldScene.sync(
-        vehicle: f.vehicle, route: f.route, view: f.camera, light: f.light, elapsed: seconds,
+      let state = f.voyage
+      let seconds = f.elapsed
+      let approach = state.edge.map {
+        ($0.km - state.position.km) / state.vehicle.virtualKilometersPerHour * 3600
+      }
+      let changed = worldScene.sync(
+        vehicle: f.vehicle, route: f.sceneSample.route, view: f.camera, light: f.light,
+        elapsed: seconds,
         running: enabled, reduceMotion: reduce, region: f.place.id,
-        nextTitle: f.nextPlace?.title ?? "", approach: f.nextPlace.map { $0.seconds - seconds })
+        nextTitle: f.nextPlace?.title ?? f.place.title, approach: approach ?? 0,
+        sample: f.sceneSample)
+      if changed && visible && !enabled { drawStaticFrame() }
     }
-    renderer.preferredFramesPerSecond = f.lowPower ? 15 : 30
-    renderer.isPaused = !visible || !enabled
+    renderer.preferredFramesPerSecond = f.lowPower || bounds.width < 600 ? 15 : 30
+    if staticFrame == nil { renderer.isPaused = !visible || !enabled }
     renderer.needsDisplay = true
+  }
+  private func drawStaticFrame() {
+    guard window?.isVisible == true else { return }
+    staticFrame?.cancel()
+    renderer.isPaused = false
+    let work = DispatchWorkItem { [weak self] in
+      guard let self else { return }
+      self.staticFrame = nil
+      self.updateActivity()
+    }
+    staticFrame = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.10, execute: work)
   }
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
@@ -469,13 +588,36 @@ struct JourneyCanvas: NSViewRepresentable {
           })
       }
     }
-    DispatchQueue.main.async { [weak self] in self?.updateActivity() }
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      if !self.enabled { self.drawStaticFrame() } else { self.updateActivity() }
+    }
+  }
+  override func layout() {
+    super.layout()
+    if renderer.isPaused && window?.isVisible == true { drawStaticFrame() }
   }
   private func updateActivity() {
-    renderer.isPaused =
-      !(window?.isVisible == true && window?.isMiniaturized != true && !NSApp.isHidden && enabled)
+    let visible =
+      window?.isVisible == true && window?.isMiniaturized != true
+      && window?.occlusionState.contains(.visible) != false && !NSApp.isHidden
+    guard visible else {
+      staticFrame?.cancel()
+      staticFrame = nil
+      renderer.isPaused = true
+      worldScene.discardTransition()
+      return
+    }
+    if staticFrame != nil {
+      renderer.isPaused = false
+      return
+    }
+    if let focus { configure(focus, animate: animate) } else { renderer.isPaused = true }
   }
   func stop() {
+    staticFrame?.cancel()
+    staticFrame = nil
+    worldScene.discardTransition()
     renderer.isPaused = true
     renderer.presentScene(nil)
     for t in tokens { NotificationCenter.default.removeObserver(t) }

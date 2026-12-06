@@ -7,6 +7,7 @@ struct HistoryView: View {
     @State private var showPending = false
     @State private var showEvents = false
     @State private var showArchived = false
+    @State private var showCancelled = true
 
     var body: some View {
         let day = app.selectedDay
@@ -31,25 +32,15 @@ struct HistoryView: View {
                     DayPicker(day: $app.selectedDay)
                 }
 
-                // Compact Daily Achievement Summary Bar
-                HStack(spacing: 28) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 145))], alignment: .leading, spacing: 18) {
                     Metric(value: "\(lectures.count)강", label: "수강한 강의")
-                    Divider().frame(height: 30)
                     Metric(value: "\(solvedProblems)문항", label: "풀이한 문항")
-                    Divider().frame(height: 30)
                     Metric(value: "\(reviewAndStudyCount)건", label: "복습 · 일반 학습")
-                    Spacer()
-                    Text("총 완료 \(lectures.count + general.count)건")
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color.surfaceSubtle, in: Capsule())
-                        .foregroundStyle(lectures.count + general.count > 0 ? Color.studyAccent : .secondary)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: IndexTokens.cardRadius).stroke(Color.cardBorder, lineWidth: 1))
+                    Metric(value: "\(lectures.count + general.count)건", label: "전체 완료")
+                }.padding(20).background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
+                  .overlay(RoundedRectangle(cornerRadius: IndexTokens.cardRadius).stroke(Color.cardBorder))
+
+                CancelledPlansView(app: app, store: store)
 
                 // Primary Section: Completed Study Records
                 VStack(alignment: .leading, spacing: 8) {

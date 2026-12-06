@@ -156,7 +156,7 @@ struct CourseCard: View {
             // 1. Course Title
             Button(action: onSelect) {
                 Text(course.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(isFinished ? .secondary : Color.graphite)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
@@ -175,7 +175,7 @@ struct CourseCard: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     if !isFinished {
-                        Text("남은 \(remaining)강 · ")
+                        Text("남은 \(remaining)강")
                             .font(.system(size:13).monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -221,7 +221,7 @@ struct CourseCard: View {
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .padding(.vertical, 11)
             .background(Color.surfaceSubtle.opacity(isFinished ? 0.55 : 1.0), in: RoundedRectangle(cornerRadius: IndexTokens.compactRadius))
 
             // Action Footer
@@ -235,7 +235,7 @@ struct CourseCard: View {
                                 .font(.system(size: 12, weight: .medium).monospacedDigit())
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 11)
                         .foregroundStyle(Color.graphite)
                         .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cardBorderStrong, lineWidth: 0.75))

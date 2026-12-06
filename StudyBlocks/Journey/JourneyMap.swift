@@ -3,129 +3,280 @@ import SwiftUI
 struct JourneyMap: View {
   @Bindable var focus: FocusCoordinator
   @Environment(\.isSnapshotCapture) private var snapshot
+  @State private var zoom = 0.8
+  @State private var selected: String?
+  @State private var centerRequest = 0
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      HStack(alignment: .firstTextBaseline) {
-        Text("이어지는 세계").font(.system(size: 23, weight: .semibold, design: .serif))
+    let state = focus.voyage
+    VStack(alignment: .leading, spacing: 18) {
+      HStack {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("여행 지도").font(.system(size: 24, weight: .semibold))
+          Text(
+            "\(state.visited.count)곳 방문 · 가상 여행 거리 \(state.distanceKm.formatted(.number.precision(.fractionLength(1)))) km"
+          )
+          .font(.system(size: 13)).foregroundStyle(.secondary)
+        }
         Spacer()
-        Text("방문한 곳 \(focus.world.visited.count) / 10").font(.callout).foregroundStyle(.secondary)
+        Button("현재 위치") { centerRequest += 1 }.font(.system(size: 13))
+        Button {
+          zoom = max(0.55, zoom - 0.15)
+        } label: {
+          Image(systemName: "minus.magnifyingglass")
+        }.help("지도 축소")
+        Button {
+          zoom = min(1.7, zoom + 0.15)
+        } label: {
+          Image(systemName: "plus.magnifyingglass")
+        }.help("지도 확대")
       }
-      mapStrip {
-        ZStack {
-          Image("JourneyHorizon").resizable().scaledToFill().frame(width: 880, height: 320)
-            .clipped().opacity(0.10)
-          Canvas { context, size in
-            let rail = JourneyAtlas.railway
-            let sea = JourneyAtlas.sea
-            for (list, isRail) in [(rail, true), (sea, false)] {
-              for i in 1..<list.count {
-                var p = Path()
-                let a = point(i - 1, rail: isRail)
-                let b = point(i, rail: isRail)
-                p.move(to: a)
-                p.addCurve(
-                  to: b, control1: CGPoint(x: (a.x + b.x) / 2, y: a.y),
-                  control2: CGPoint(x: (a.x + b.x) / 2, y: b.y))
-                let reached =
-                  focus.world.seconds(rail: isRail) >= list[i].seconds
-                  && (isRail || focus.world.seaUnlocked)
-                context.stroke(
-                  p, with: .color(reached ? .studyAccent : .secondary.opacity(0.22)),
-                  style: StrokeStyle(lineWidth: reached ? 3 : 2, dash: isRail ? [] : [5, 5]))
-              }
-            }
-            var transfer = Path()
-            transfer.move(to: point(3, rail: true))
-            transfer.addLine(to: point(0, rail: false))
-            context.stroke(
-              transfer, with: .color(.studyAccent.opacity(focus.world.seaUnlocked ? 0.7 : 0.2)),
-              style: StrokeStyle(lineWidth: 2, dash: [3, 4]))
-          }.frame(width: 880, height: 320)
-          ForEach(Array(JourneyAtlas.railway.enumerated()), id: \.element.id) { i, place in
-            marker(place, index: i, rail: true)
-          }
-          ForEach(Array(JourneyAtlas.sea.enumerated()), id: \.element.id) { i, place in
-            marker(place, index: i, rail: false)
-          }
-          Text("철도").font(.callout.weight(.semibold)).foregroundStyle(Color.studyAccent).position(
-            x: 38, y: 60)
-          Text(focus.world.seaUnlocked ? "해상 항로" : "항구역 도착 후 해상 항로 개방").font(.callout)
-            .foregroundStyle(.secondary).position(x: 175, y: 260)
-        }.frame(width: 880, height: 320)
-      }.background(Color.card, in: RoundedRectangle(cornerRadius: 14))
+      mapViewport(state).frame(height: snapshot ? 640 : 540)
+        .popover(isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }))
+      {
+        if let selected { placePopover(WorldGraph.place(selected), state: state) }
+      }
+        .clipShape(RoundedRectangle(cornerRadius: 12)).overlay(
+          RoundedRectangle(cornerRadius: 12).stroke(Color.cardBorder))
       JourneyWaypoint(focus: focus)
+      let node = WorldGraph.place(selected ?? state.decisionNode)
+      VStack(alignment: .leading, spacing: 14) {
+        HStack {
+          Label(node.title, systemImage: node.kind == .port ? "ferry" : "mappin.and.ellipse").font(
+            .system(size: 18, weight: .semibold))
+          Spacer()
+          Text(node.subtitle).font(.callout).foregroundStyle(.secondary)
+        }
+        if node.id == state.decisionNode {
+          Text(state.edge == nil ? "다음 목적지" : "도착 후 이어갈 길").font(.system(size: 13)).foregroundStyle(
+            .secondary)
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 230))], alignment: .leading, spacing: 10)
+          {
+            ForEach(WorldGraph.departures(node.id)) { edge in
+              Button {
+                focus.choose(edge)
+              } label: {
+                HStack(spacing: 10) {
+                  Image(systemName: edge.transport == .rail ? "tram" : "sailboat")
+                  VStack(alignment: .leading, spacing: 5) {
+                    Text(WorldGraph.place(edge.to).title).font(.system(size: 14, weight: .semibold))
+                    Text("\(edge.transport == .rail ? "철도" : "항로") · \(Int(edge.km)) km").font(
+                      .system(size: 13)
+                    ).foregroundStyle(.secondary)
+                  }
+                  Spacer()
+                  if state.choices[node.id] == edge.id {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.studyAccent)
+                  }
+                }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
+                  .background(
+                    state.choices[node.id] == edge.id
+                      ? Color.studyAccent.opacity(0.10) : Color.surfaceSubtle,
+                    in: RoundedRectangle(cornerRadius: 8))
+              }.buttonStyle(.plain)
+            }
+          }
+        } else {
+          Text(state.visited[node.id] != nil ? "방문한 곳 · 연결된 노선은 다시 여행할 수 있어요." : "아직 방문하지 않은 곳이에요.")
+            .font(.callout).foregroundStyle(.secondary)
+          Button("현재 여정으로") { selected = nil }.buttonStyle(.bordered)
+        }
+      }.padding(20).background(Color.card, in: RoundedRectangle(cornerRadius: 10))
       if !focus.achievements.isEmpty {
         Text("여행의 흔적").font(.headline)
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160))], alignment: .leading, spacing: 12) {
-          ForEach(focus.achievements, id: \.self) { item in
-            Label(item, systemImage: "seal").font(.system(size: 14, weight: .medium)).padding(14)
-              .frame(maxWidth: .infinity, alignment: .leading).background(
-                Color.studyAccent.opacity(0.07), in: RoundedRectangle(cornerRadius: 8)
-              ).overlay(
-                RoundedRectangle(cornerRadius: 8).stroke(
-                  Color.studyAccent.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
-          }
-        }
+        FlowAchievements(values: focus.achievements)
       }
     }
   }
-  @ViewBuilder private func mapStrip<Content: View>(@ViewBuilder content: () -> Content)
-    -> some View
-  {
-    if snapshot { content() } else { ScrollView(.horizontal) { content() } }
+  @ViewBuilder private func mapViewport(_ state: VoyageState) -> some View {
+    if snapshot {
+      atlas(state, scale: 0.74).frame(
+        maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading
+      ).clipped()
+    } else {
+      ScrollViewReader { proxy in
+        ScrollView([.horizontal, .vertical]) { atlas(state, scale: zoom) }.background(Color.canvas)
+          .onChange(of: centerRequest) { _, _ in
+            withAnimation { proxy.scrollTo(state.position.node, anchor: .center) }
+          }
+      }
+    }
   }
-  private func point(_ i: Int, rail: Bool) -> CGPoint {
-    rail
-      ? CGPoint(x: 65 + CGFloat(i) * 150, y: [100, 80, 115, 95, 70, 105][i])
-      : CGPoint(x: 515 + CGFloat(i) * 105, y: 225 + CGFloat(i % 2) * 20)
+  private func placePopover(_ node: WorldPlace, state: VoyageState) -> some View {
+    VStack(alignment: .leading, spacing: 14) {
+      Text(node.title).font(.system(size: 20, weight: .semibold))
+      Text(node.subtitle).font(.system(size: 13)).foregroundStyle(.secondary)
+      if node.id == state.decisionNode {
+        Text(state.edge == nil ? "다음 목적지" : "도착 후 이어갈 길").font(.system(size: 13)).foregroundStyle(
+          .secondary)
+        ForEach(WorldGraph.departures(node.id)) { edge in
+          Button {
+            focus.choose(edge)
+            selected = nil
+          } label: {
+            HStack {
+              Text(WorldGraph.place(edge.to).title)
+              Spacer()
+              Text("\(Int(edge.km)) km · \(edge.transport == .rail ? "철도" : "항로")").foregroundStyle(
+                .secondary)
+            }
+            .font(.system(size: 14)).padding(.vertical, 7)
+          }.buttonStyle(.plain)
+        }
+      } else {
+        Text(state.visited[node.id] != nil ? "방문한 곳" : "아직 방문하지 않은 곳").font(.callout)
+          .foregroundStyle(.secondary)
+      }
+    }.padding(22).frame(width: 360)
   }
-  private func marker(_ place: JourneyPlace, index: Int, rail: Bool) -> some View {
-    let reached =
-      (rail || focus.world.seaUnlocked) && focus.world.seconds(rail: rail) >= place.seconds
-    return VStack(spacing: 8) {
-      Circle().fill(reached ? Color.studyAccent : Color.card).frame(width: 12, height: 12).overlay(
-        Circle().stroke(reached ? Color.studyAccent : Color.secondary.opacity(0.4), lineWidth: 2))
-      Text(place.title).font(.system(size: 13, weight: reached ? .semibold : .regular))
-        .foregroundStyle(reached ? Color.graphite : .secondary).frame(width: 110)
-    }.position(x: point(index, rail: rail).x, y: point(index, rail: rail).y + 13)
+  private func point(_ id: String) -> CGPoint {
+    let p = WorldGraph.place(id)
+    return CGPoint(x: p.x, y: p.y)
+  }
+  private func bend(_ edge: WorldLink) -> CGPoint {
+    let a = point(edge.from)
+    let b = point(edge.to)
+    let sign = VoyageEngine.stableSeed(edge.id) % 2 == 0 ? 1.0 : -1.0
+    return CGPoint(
+      x: (a.x + b.x) / 2 + sign * (b.y - a.y) * 0.10, y: (a.y + b.y) / 2 - sign * (b.x - a.x) * 0.10
+    )
+  }
+  private func path(_ edge: WorldLink) -> Path {
+    var p = Path()
+    p.move(to: point(edge.from))
+    p.addQuadCurve(to: point(edge.to), control: bend(edge))
+    return p
+  }
+  private func atlas(_ state: VoyageState, scale: Double) -> some View {
+    ZStack(alignment: .topLeading) {
+      Image("JourneyAtlasMap").resizable().frame(width: WorldGraph.width, height: WorldGraph.height)
+      Canvas { context, _ in
+        for edge in WorldGraph.links {
+          let active = state.edge?.id.replacingOccurrences(of: "~", with: "") == edge.id
+          let visited = state.visited[edge.from] != nil && state.visited[edge.to] != nil
+          context.stroke(
+            path(edge),
+            with: .color(
+              active
+                ? Color.studyAccent
+                : visited ? Color.graphite.opacity(0.62) : Color.white.opacity(0.7)),
+            style: StrokeStyle(
+              lineWidth: active ? 4 : 2, dash: edge.transport == .sea ? [5, 5] : []))
+        }
+        if let edge = state.edge {
+          let t = state.position.km / edge.km
+          let a = point(edge.from)
+          let b = point(edge.to)
+          // Use the canonical direction so the dot follows the same painted curve on return trips.
+          let canonical = WorldGraph.links.first {
+            $0.id == edge.id.replacingOccurrences(of: "~", with: "")
+          }!
+          let c = bend(canonical)
+          let dot = CGPoint(
+            x: pow(1 - t, 2) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x,
+            y: pow(1 - t, 2) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y)
+          context.fill(
+            Path(ellipseIn: CGRect(x: dot.x - 8, y: dot.y - 8, width: 16, height: 16)),
+            with: .color(.studyAccent))
+          context.stroke(
+            Path(ellipseIn: CGRect(x: dot.x - 11, y: dot.y - 11, width: 22, height: 22)),
+            with: .color(.white), lineWidth: 3)
+        }
+      }.frame(width: WorldGraph.width, height: WorldGraph.height)
+      ForEach(WorldGraph.places) { p in
+        Button {
+          selected = p.id
+        } label: {
+          Image(
+            systemName: p.kind == .port
+              ? "ferry.fill" : p.kind == .island ? "smallcircle.filled.circle" : "circle.fill"
+          )
+          .font(.system(size: 14, weight: .semibold)).foregroundStyle(
+            state.visited[p.id] != nil ? Color.studyAccent : Color.graphite.opacity(0.65)
+          )
+          .frame(width: 34, height: 30).background(Color.card.opacity(0.96), in: Capsule())
+          .overlay(
+            Capsule().stroke(p.id == state.decisionNode ? Color.studyAccent : .clear, lineWidth: 2)
+          )
+          .overlay(alignment: .center) {
+            if scale >= 0.7 || state.visited[p.id] != nil || p.id == selected {
+              Text(p.title).font(
+                .system(size: 12.5, weight: state.position.node == p.id ? .bold : .medium)
+              )
+              .foregroundStyle(Color.graphite).fixedSize().padding(.horizontal, 6).padding(
+                .vertical, 3
+              )
+              .background(Color.card.opacity(0.94), in: RoundedRectangle(cornerRadius: 4))
+              .offset(y: p.id == "harbor" ? -30 : 29).allowsHitTesting(false)
+            }
+          }.frame(width: 42, height: 42).scaleEffect(max(1, 1 / scale)).accessibilityLabel(p.title)
+        }.buttonStyle(.plain).position(x: p.x, y: p.y).id(p.id)
+      }
+    }.frame(width: WorldGraph.width, height: WorldGraph.height)
+      .scaleEffect(scale, anchor: .topLeading).frame(
+        width: WorldGraph.width * scale, height: WorldGraph.height * scale, alignment: .topLeading)
   }
 }
 struct JourneyWaypoint: View {
   @Bindable var focus: FocusCoordinator
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    let state = focus.voyage
+    VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Label(focus.place.title, systemImage: "mappin.and.ellipse").font(
-          .system(size: 15, weight: .semibold))
+        Label(
+          state.label,
+          systemImage: state.edge?.transport == .sea
+            ? "water.waves" : "point.topleft.down.to.point.bottomright.curvepath"
+        )
+        .font(.system(size: 15, weight: .semibold))
         Spacer()
-        if let next = focus.nextPlace {
-          Text("다음 · \(next.title)").font(.callout).foregroundStyle(.secondary)
+        if let edge = state.edge {
+          Text("\(Int(state.position.km)) / \(Int(edge.km)) km").font(
+            .system(size: 13).monospacedDigit()
+          ).foregroundStyle(.secondary)
         }
       }
-      if let next = focus.nextPlace {
-        let seconds = focus.world.seconds(rail: focus.vehicle.isTrain)
-        let start = focus.place.seconds
-        IndexProgressBar(value: max(0, seconds - start), total: next.seconds - start)
-          .accessibilityLabel("다음 경유지 \(next.title)")
-        Text("\(Int(ceil(max(0,next.seconds-seconds)/60)))분 집중 후 도착 · 다음 세션에서도 여기서 이어져요").font(
-          .system(size: 13)
-        ).foregroundStyle(.secondary)
+      if let edge = state.edge {
+        IndexProgressBar(value: state.position.km, total: edge.km)
+        Text(
+          "\(Int(ceil((edge.km-state.position.km)/state.vehicle.virtualKilometersPerHour*60)))분 집중 후 도착 · 가상 여행 거리"
+        )
+        .font(.system(size: 13)).foregroundStyle(.secondary)
       } else {
-        Text("이 노선의 마지막 경유지에 도착했어요.").font(.callout).foregroundStyle(.secondary)
+        Text(
+          state.stopRemaining > 0 ? "잠시 정차 중 · 다음 노선을 고르거나 그대로 이어갈 수 있어요." : "이곳에서 다음 여정을 이어갑니다."
+        )
+        .font(.system(size: 13)).foregroundStyle(.secondary)
       }
     }.padding(18).background(Color.card, in: RoundedRectangle(cornerRadius: 10))
+  }
+}
+struct FlowAchievements: View {
+  let values: [String]
+  var body: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 155))], spacing: 10) {
+      ForEach(values, id: \.self) {
+        Label($0, systemImage: "seal").font(.system(size: 14, weight: .medium)).padding(14).frame(
+          maxWidth: .infinity, alignment: .leading
+        ).background(Color.studyAccent.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+      }
+    }
   }
 }
 struct JourneySubjectSummary: View {
   @Bindable var focus: FocusCoordinator
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("오늘의 여정").font(.system(size: 21, weight: .semibold))
+      HStack {
+        Text("오늘의 여정").font(.system(size: 23, weight: .semibold))
+        Spacer()
+        Text("가상 거리 \(focus.todayDistance.formatted(.number.precision(.fractionLength(1)))) km")
+          .font(.callout).foregroundStyle(.secondary)
+      }
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 135))], spacing: 12) {
         ForEach(
           focusSubjects
-            + Set(focus.history.map { focus.subject(of: $0) })
-            .subtracting(focusSubjects).sorted(), id: \.self
+            + Set(focus.history.map { focus.subject(of: $0) }).subtracting(focusSubjects).sorted(),
+          id: \.self
         ) { subject in
           VStack(alignment: .leading, spacing: 9) {
             Text(subject).font(.system(size: 14, weight: .semibold)).foregroundStyle(
@@ -136,13 +287,44 @@ struct JourneySubjectSummary: View {
             Color.subject(subject).opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
         }
       }
-      ScrollView(.horizontal) {
-        HStack {
-          ForEach(focus.todaysDiscoveries, id: \.id) { place in
-            Text(place.title).font(.callout).foregroundStyle(.secondary)
+      if !focus.todaysDiscoveries.isEmpty {
+        Text("새로 만난 곳 · " + focus.todaysDiscoveries.map(\.title).joined(separator: " · ")).font(
+          .system(size: 13)
+        ).foregroundStyle(.secondary)
+      }
+    }
+  }
+}
+
+struct JourneySceneryCollection: View {
+  @Bindable var focus: FocusCoordinator
+  var body: some View {
+    let discoveries = focus.voyage.landmarks.sorted { $0.value > $1.value }
+    if !discoveries.isEmpty {
+      DisclosureGroup("발견한 풍경 · \(discoveries.count)") {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180))], spacing: 14) {
+          ForEach(discoveries, id: \.key) { entry in
+            if let edge = WorldGraph.links.first(where: {
+              $0.landmarks.contains { $0.id == entry.key }
+            }),
+              let landmark = edge.landmarks.first(where: { $0.id == entry.key })
+            {
+              let biome = edge.biomes[
+                min(edge.biomes.count - 1, Int(landmark.fraction * Double(edge.biomes.count)))]
+              VStack(alignment: .leading, spacing: 8) {
+                Image(JourneySceneCatalog.scenes[biome]!.background).resizable().scaledToFill()
+                  .frame(height: 85).clipped().clipShape(RoundedRectangle(cornerRadius: 7))
+                Text(landmark.name).font(.system(size: 14, weight: .semibold))
+                Text(
+                  WorldGraph.regionTitle(WorldGraph.place(edge.from).region) + " · "
+                    + StudyDate.label(StudyDate.key(entry.value),format:"M월 d일")
+                )
+                .font(.system(size: 12)).foregroundStyle(.secondary)
+              }.padding(12).background(Color.card, in: RoundedRectangle(cornerRadius: 9))
+            }
           }
-        }
-      }.scrollIndicators(.hidden)
+        }.padding(.top, 14)
+      }.font(.system(size: 16, weight: .semibold))
     }
   }
 }

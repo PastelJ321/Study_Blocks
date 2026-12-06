@@ -283,17 +283,30 @@ extension StudyStore {
         vehicle: vehicle, route: route, offset: 0,
         worldStartSeconds: world.seconds(rail: vehicle.isTrain), light: light, discoveries: [:])
     ])
-    try transaction {
+    let originalWorld=try worldRecord().map {($0,$0.payload)}
+    do {try transaction {
       context.insert(session)
       context.insert(FocusDetail(id: session.id, subject: subject))
+      try beginVoyage(session)
+    }} catch {
+      if let (record,payload)=originalWorld {record.payload=payload}
+      throw error
     }
     return session
   }
   public func focusTransaction(_ session: FocusSession, change: () throws -> Void) throws {
     let before = FocusSessionRecord(session)
-    do { try transaction(change) } catch {
+    let worldBefore = try worldRecord().map { ($0, $0.payload) }
+    let logsBefore = try travelRecord(for:session.id).map { ($0, $0.payload) }
+    do {
+      try change()
+      if let saveOverride {try saveOverride()} else {try context.save()}
+    } catch {
+      context.rollback();try? reload()
       // Restore the observed instance too: SwiftData can retain pending primitive values after rollback.
       before.apply(to: session, recoverRunning: false)
+      if let (record,payload)=worldBefore {record.payload=payload}
+      if let (record,payload)=logsBefore {record.payload=payload}
       throw error
     }
   }
@@ -311,7 +324,7 @@ extension StudyStore {
       session.checkpointAt = now
       session.state = state
       session.pauseReason = reason
-      try annotateJourneyArrivals(session, now: now)
+      try advanceVoyage(session, now: now)
       if state == "finished" { session.endedAt = now }
     }
   }

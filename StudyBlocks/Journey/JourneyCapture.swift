@@ -12,6 +12,7 @@ import SwiftUI
             VStack(alignment: .leading, spacing: 24) {
               if journal {
                 JourneySubjectSummary(focus: focus)
+                JourneySceneryCollection(focus: focus)
                 JourneyJournal(focus: focus)
               } else {
                 JourneyMap(focus: focus)
@@ -97,6 +98,100 @@ import SwiftUI
         try? data.write(to: folder.appendingPathComponent("render-report.json"))
       }
       // Deterministic offscreen samples verify animation state without claiming display FPS.
+      var worldStats: [[String: Any]] = []
+      let scenes: [(String, String, Double, JourneyVehicle, JourneyCamera, JourneyLight)] = [
+        ("forest-start", "forest-lake", 0.04, .steam, .follow, .day),
+        ("meadow-bridge", "forest-lake", 0.43, .passenger, .follow, .day),
+        ("lake-window", "forest-lake", 0.9, .express, .window, .day),
+        ("alpine-wide", "lake-mountain", 0.88, .steam, .wide, .day),
+        ("alpine-tunnel", "lake-mountain", 0.43, .steam, .forward, .day),
+        ("coast-forward", "harbor-cliffs", 0.7, .bullet, .forward, .day),
+        ("harbor-approach", "port-lighthouse", 0.05, .ferry, .follow, .sunset),
+        ("islands-lighthouse", "port-lighthouse", 0.43, .yacht, .follow, .day),
+        ("islands-deck", "lighthouse-archipelago", 0.7, .sailboat, .deck, .sunset),
+        ("ocean-night", "ocean-farport", 0.3, .liner, .follow, .night),
+      ]
+      for (name, id, fraction, vehicle, camera, light) in scenes {
+        for compact in [false, true] {
+          let edge = WorldGraph.link(id)!
+          var state = VoyageState()
+          state.position = .init(node: edge.from, edge: id, km: edge.km * fraction)
+          state.vehicle = vehicle
+          state.distanceKm = state.position.km
+          let sample = VoyageEngine.sample(state)
+          renderer.frame.size =
+            compact ? CGSize(width: 420, height: 280) : CGSize(width: 960, height: 600)
+          let model = JourneyScene()
+          renderer.presentScene(model)
+          model.size = renderer.bounds.size
+          model.sync(
+            vehicle: vehicle, route: sample.route, view: camera, light: light,
+            elapsed: state.distanceKm / vehicle.virtualKilometersPerHour * 3600, running: false,
+            reduceMotion: false, sample: sample)
+          model.stageSettledForCapture()
+          if let texture = renderer.texture(from: model),
+            let data = NSBitmapImageRep(cgImage: texture.cgImage()).representation(
+              using: .png, properties: [:])
+          {
+            try? data.write(
+              to: folder.appendingPathComponent("world-" + name + (compact ? "-mini" : "") + ".png")
+            )
+          }
+          if !compact {
+            worldStats.append([
+              "scene": name, "edge": id, "fraction": fraction, "biome": sample.biome.rawValue,
+              "event": sample.event?.rawValue ?? "none", "vehicle": vehicle.rawValue,
+            ])
+          }
+        }
+      }
+      if let data = try? JSONSerialization.data(
+        withJSONObject: worldStats, options: [.prettyPrinted, .sortedKeys])
+      {
+        try? data.write(to: folder.appendingPathComponent("world-render-report.json"))
+      }
+      renderer.frame.size = CGSize(width: 640, height: 400)
+      var sequences: [[String: Any]] = []
+      for v in [JourneyVehicle.express, .ferry] {
+        var state = VoyageState()
+        state.vehicle = v
+        if !v.isTrain { state.position = .init(node: "harbor") }
+        let f = FocusSession(
+          blockID: nil, title: "연속 렌더 검증", vehicle: v, route: v.isTrain ? .countryside : .islands,
+          camera: .follow, light: .day, goal: nil)
+        var log = VoyageLog(id: f.id, at: state.position)
+        for minute in [0, 15, 30, 60, 120, 240, 480] {
+          let elapsed = Double(minute * 60)
+          VoyageEngine.advance(
+            state: &state, log: &log, session: f, elapsed: elapsed,
+            now: f.startedAt.addingTimeInterval(elapsed))
+          let sample = VoyageEngine.sample(state)
+          let model = JourneyScene()
+          renderer.presentScene(model)
+          model.size = renderer.bounds.size
+          model.sync(
+            vehicle: state.vehicle, route: sample.route, view: .follow, light: .day,
+            elapsed: elapsed, running: false, reduceMotion: false, sample: sample)
+          model.stageSettledForCapture()
+          if let texture = renderer.texture(from: model),
+            let data = NSBitmapImageRep(cgImage: texture.cgImage()).representation(
+              using: .png, properties: [:])
+          {
+            try? data.write(
+              to: folder.appendingPathComponent("sequence-\(v.rawValue)-\(minute)m.png"))
+          }
+          sequences.append([
+            "vehicle": v.rawValue, "minutes": minute, "node": state.position.node,
+            "edge": state.position.edge ?? "", "km": state.position.km, "totalKm": state.distanceKm,
+            "biome": sample.biome.rawValue,
+          ])
+        }
+      }
+      if let data = try? JSONSerialization.data(
+        withJSONObject: sequences, options: [.prettyPrinted, .sortedKeys])
+      {
+        try? data.write(to: folder.appendingPathComponent("sequence-report.json"))
+      }
       var motion: [String: Bool] = [:]
       for (vehicle, reduced) in [(JourneyVehicle.steam, false), (.yacht, false), (.steam, true)] {
         var frames: [Data] = []

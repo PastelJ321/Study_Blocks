@@ -35,11 +35,12 @@ public struct PlanSuggestion: Identifiable {
     public private(set) var goals: [WeeklyGoal] = []
     public private(set) var rules: [RecurrenceRule] = []
     public private(set) var events: [StudyEvent] = []
+    public private(set) var cancellations: [PlanCancellation] = []
     public var saveOverride: (() throws -> Void)?
     public static let bundleID = "com.pastelj.studyblocks"
 
     public static func makeContainer(url: URL? = nil, inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: StudySchemaV3.self)
+        let schema = Schema(versionedSchema: StudySchemaV4.self)
         let config: ModelConfiguration
         if inMemory { config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none) }
         else {
@@ -55,7 +56,7 @@ public struct PlanSuggestion: Identifiable {
         return try ModelContainer(for: schema, migrationPlan: StudyMigrationPlan.self, configurations: [config])
     }
     public init(container: ModelContainer) throws {
-        self.container = container; context = ModelContext(container); context.autosaveEnabled = false; try reload()
+        self.container = container; context = ModelContext(container); context.autosaveEnabled = false; try reload(); try ensureVoyage()
     }
     public func reload() throws {
         courses = try context.fetch(FetchDescriptor<Course>()).sorted { $0.createdAt < $1.createdAt }
@@ -64,6 +65,7 @@ public struct PlanSuggestion: Identifiable {
         goals = try context.fetch(FetchDescriptor<WeeklyGoal>())
         rules = try context.fetch(FetchDescriptor<RecurrenceRule>())
         events = try context.fetch(FetchDescriptor<StudyEvent>()).sorted { $0.timestamp > $1.timestamp }
+        cancellations = try context.fetch(FetchDescriptor<PlanCancellation>())
     }
     public func transaction(_ change: () throws -> Void) throws {
         do {
@@ -78,11 +80,11 @@ public struct PlanSuggestion: Identifiable {
     public func completedLessons(_ course: Course) -> Set<Int> { Set(completions.filter { $0.courseID == course.id && $0.lesson <= course.total }.map(\.lesson)) }
     public func nextLesson(_ course: Course) -> Int? { (1...max(1, course.total)).first { !completedLessons(course).contains($0) } }
     public func nextUnplanned(_ course: Course) -> Int? {
-        let used = Set(blocks.filter { !$0.archived && $0.kind == .lecture && $0.courseID == course.id }.compactMap(\.lesson)).union(completedLessons(course))
+        let used = Set(blocks.filter { isScheduled($0) && $0.kind == .lecture && $0.courseID == course.id }.compactMap(\.lesson)).union(completedLessons(course))
         return (1...max(1, course.total)).first { !used.contains($0) }
     }
     public func plannedBlock(for course: Course, lesson: Int) -> StudyBlock? {
-        blocks.first { !$0.archived && $0.kind == .lecture && $0.courseID == course.id && $0.lesson == lesson && status($0) != .done }
+        blocks.first { isScheduled($0) && $0.kind == .lecture && $0.courseID == course.id && $0.lesson == lesson && status($0) != .done }
     }
     public func courseURL(for block: StudyBlock) -> URL? {
         guard block.kind == .lecture else { return nil }
@@ -98,7 +100,7 @@ public struct PlanSuggestion: Identifiable {
     }
     public func completionDate(_ block: StudyBlock) -> Date? { block.kind == .lecture ? completion(block)?.completedAt : block.completedAt }
     public func dayBlocks(_ day: String) -> [StudyBlock] {
-        blocks.filter { !$0.archived && $0.day == day }.sorted { $0.order == $1.order ? $0.createdAt < $1.createdAt : $0.order < $1.order }
+        blocks.filter { isScheduled($0) && $0.day == day }.sorted { $0.order == $1.order ? $0.createdAt < $1.createdAt : $0.order < $1.order }
     }
     @discardableResult public func addCourse(_ draft: CourseDraft) throws -> Course {
         try validate(draft)
@@ -143,7 +145,7 @@ public struct PlanSuggestion: Identifiable {
     @discardableResult public func addBlock(_ draft: BlockDraft) throws -> StudyBlock {
         try validate(draft)
         if draft.kind == .lecture, let cid = draft.courseID, let lesson = draft.lesson,
-           blocks.contains(where: { !$0.archived && $0.kind == .lecture && $0.courseID == cid && $0.lesson == lesson }) {
+           blocks.contains(where: { isScheduled($0) && $0.kind == .lecture && $0.courseID == cid && $0.lesson == lesson }) {
             throw StudyError.invalid("이미 계획에 있는 강의입니다. 기존 블록의 날짜를 변경해 주세요.")
         }
         let block = makeBlock(draft)
@@ -183,6 +185,7 @@ public struct PlanSuggestion: Identifiable {
         try transaction { try changeLesson(course, lesson: lesson, done: done, block: block) }
     }
     public func setStatus(_ block: StudyBlock, _ status: BlockStatus) throws {
+        guard !isCancelled(block) else { throw StudyError.invalid("취소한 계획을 먼저 복원해 주세요.") }
         try transaction {
             if block.kind == .lecture, let course = course(block.courseID), let lesson = block.lesson {
                 try changeLesson(course, lesson: lesson, done: status == .done, block: block)
@@ -195,11 +198,12 @@ public struct PlanSuggestion: Identifiable {
             }
         }
     }
-    public func move(_ block: StudyBlock, to day: String) throws {
-        guard StudyDate.valid(day), status(block) != .done else { throw StudyError.invalid("완료하지 않은 학습만 옮길 수 있습니다.") }
+    public func move(_ block: StudyBlock, to day: String, order: Int? = nil) throws {
+        guard StudyDate.valid(day), status(block) != .done, !isCancelled(block) else { throw StudyError.invalid("완료하지 않은 학습만 옮길 수 있습니다.") }
+        guard block.day != day || order != nil else { return }
         try transaction {
-            context.insert(StudyEvent(action: "이월", title: block.title, blockID: block.id, fromDay: block.day, toDay: day))
-            block.day = day; block.order = (dayBlocks(day).map(\.order).max() ?? -1) + 1
+            context.insert(StudyEvent(action: day == StudyDate.key() ? "오늘로 이동" : "날짜 변경", title: block.title, blockID: block.id, fromDay: block.day, toDay: day))
+            block.day = day; block.order = order ?? ((dayBlocks(day).map(\.order).max() ?? -1) + 1)
         }
     }
     public func archive(_ block: StudyBlock) throws { try transaction { block.archived.toggle() } }
@@ -212,7 +216,7 @@ public struct PlanSuggestion: Identifiable {
         try transaction { for (index, block) in list.enumerated() { block.order = index } }
     }
     @discardableResult public func rollover(to day: String, limit: Int = 12) throws -> Int {
-        let overdue = blocks.filter { !$0.archived && $0.day < day && status($0) != .done }.sorted { $0.day < $1.day }
+        let overdue = blocks.filter { isScheduled($0) && $0.day < day && status($0) != .done }.sorted { $0.day < $1.day }
         let candidates = Array(overdue.prefix(max(0, limit - dayBlocks(day).filter { status($0) != .done }.count)))
         guard !candidates.isEmpty else { return 0 }
         try transaction {
@@ -240,11 +244,11 @@ public struct PlanSuggestion: Identifiable {
     public func plannedPending(_ goal: WeeklyGoal) -> Int {
         if goal.kind == .lecture {
             return blocks.filter { b in
-                !b.archived && b.kind == .lecture && status(b) != .done && StudyDate.week(b.day) == goal.week && (goal.courseID == nil ? b.subject == goal.subject : b.courseID == goal.courseID)
+                isScheduled(b) && b.kind == .lecture && status(b) != .done && StudyDate.week(b.day) == goal.week && (goal.courseID == nil ? b.subject == goal.subject : b.courseID == goal.courseID)
             }.count
         }
         return blocks.filter { b in
-            !b.archived && b.kind == goal.kind && b.subject == goal.subject && b.unit == goal.unit && status(b) != .done && StudyDate.week(b.day) == goal.week
+            isScheduled(b) && b.kind == goal.kind && b.subject == goal.subject && b.unit == goal.unit && status(b) != .done && StudyDate.week(b.day) == goal.week
         }.reduce(0) { $0 + $1.quantity }
     }
     public func saveRule(_ rule: RecurrenceRule?, title: String, subject: String, startDay: String, weekdays: [Int], interval: Int, enabled: Bool) throws {
@@ -277,13 +281,14 @@ public struct PlanSuggestion: Identifiable {
         var remainingByGoal: [UUID: Int] = [:]
         for goal in goals where goal.week == StudyDate.week(week) && goal.kind == .lecture {
             let planned = blocks.filter { b in
-                !b.archived && b.kind == .lecture && status(b) != .done && StudyDate.week(b.day) == goal.week && (goal.courseID == nil ? b.subject == goal.subject : b.courseID == goal.courseID)
+                isScheduled(b) && b.kind == .lecture && status(b) != .done && StudyDate.week(b.day) == goal.week && (goal.courseID == nil ? b.subject == goal.subject : b.courseID == goal.courseID)
             }.count
             remainingByGoal[goal.id] = max(0, goal.target - achieved(goal) - planned)
         }
         for c in courses where !c.archived {
-            let occupied = Set(blocks.filter { !$0.archived && $0.courseID == c.id && $0.kind == .lecture }.compactMap(\.lesson)).union(completedLessons(c))
-            let available = (1...c.total).filter { !occupied.contains($0) }
+            let occupied = Set(blocks.filter { isScheduled($0) && $0.courseID == c.id && $0.kind == .lecture }.compactMap(\.lesson)).union(completedLessons(c))
+            let suppressed = Set(blocks.filter { isCancelled($0) && $0.courseID == c.id }.compactMap(\.lesson))
+            let available = (1...c.total).filter { !occupied.contains($0) && !suppressed.contains($0) }
             let matchingGoals = goals.filter { $0.week == StudyDate.week(week) && $0.kind == .lecture && ($0.courseID == c.id || ($0.courseID == nil && $0.subject == c.subject)) }
             var count = matchingGoals.map { remainingByGoal[$0.id] ?? 0 }.min() ?? 0
             let days = (StudyDate.calendar.dateComponents([.day], from: StudyDate.date(start), to: StudyDate.date(end)).day ?? 0) + 1
@@ -303,8 +308,9 @@ public struct PlanSuggestion: Identifiable {
     }
     public func apply(_ suggestions: [PlanSuggestion]) throws {
         try transaction {
-            var used = Set(blocks.filter { !$0.archived && $0.kind == .lecture }.compactMap { b -> String? in guard let c = b.courseID, let l = b.lesson else { return nil }; return LessonCompletion.key(c, l) })
+            var used = Set(blocks.filter { isScheduled($0) && $0.kind == .lecture }.compactMap { b -> String? in guard let c = b.courseID, let l = b.lesson else { return nil }; return LessonCompletion.key(c, l) })
             used.formUnion(completions.map(\.key))
+            used.formUnion(blocks.filter { isCancelled($0) && $0.kind == .lecture }.compactMap { b in b.courseID.flatMap { id in b.lesson.map { LessonCompletion.key(id, $0) } } })
             for s in suggestions where !used.contains(s.id) {
                 var d = BlockDraft(); d.kind = .lecture; d.courseID = s.courseID; d.lesson = s.lesson; d.day = s.day
                 try validate(d); context.insert(makeBlock(d)); used.insert(s.id)

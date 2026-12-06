@@ -7,11 +7,11 @@ struct JourneyHome: View {
   @State private var blockID: UUID?
   @State private var goal = 0
   var body: some View {
-    ScrollView {
+    IndexScrollView {
       VStack(alignment: .leading, spacing: 22) {
         HStack(alignment: .bottom) {
           PageHeader(
-            eyebrow: "오늘 집중 \(FocusCoordinator.format(focus.todaySeconds))", title: "어디로 떠나 볼까요")
+            eyebrow: "오늘 집중 \(FocusCoordinator.format(focus.todaySeconds))", title: "집중 여행")
           Picker("화면", selection: $tab) {
             Text("여행").tag(0)
             Text("전체 지도").tag(1)
@@ -20,6 +20,7 @@ struct JourneyHome: View {
         }
         if tab == 2 {
           JourneySubjectSummary(focus: focus)
+          JourneySceneryCollection(focus: focus)
           JourneyJournal(focus: focus)
         } else if tab == 1 {
           JourneyMap(focus: focus)
@@ -69,7 +70,8 @@ struct JourneyHome: View {
                   Text("자유 집중").tag(nil as UUID?)
                   ForEach(
                     focus.store.blocks.filter {
-                      !$0.archived && focus.store.status($0) != .done && $0.subject == focus.subject
+                      focus.store.isScheduled($0) && focus.store.status($0) != .done
+                        && $0.subject == focus.subject
                     }
                   ) { b in Text(b.title).tag(Optional(b.id)) }
                 }.labelsHidden().frame(maxWidth: .infinity)
@@ -88,12 +90,12 @@ struct JourneyHome: View {
                     block: focus.store.blocks.first { $0.id == blockID },
                     goal: goal == 0 ? nil : Double(goal * 60))
                 }.buttonStyle(.borderedProminent).controlSize(.large).disabled(
-                  !focus.vehicle.isTrain && !focus.world.seaUnlocked)
+                  !focus.canStart)
               }
             }.padding(22).background(Color.card, in: RoundedRectangle(cornerRadius: 10))
               .onChange(of: focus.subject) { _, _ in blockID = nil }
-            if !focus.vehicle.isTrain && !focus.world.seaUnlocked {
-              Label("모래빛 항구역에 도착하면 배로 갈아탈 수 있어요.", systemImage: "lock").font(.callout)
+            if !focus.canStart {
+              Label("항구에서 기차와 배를 갈아탈 수 있어요.", systemImage: "lock").font(.callout)
                 .foregroundStyle(.secondary)
             }
           }
@@ -153,7 +155,7 @@ struct JourneyConfiguration: View {
       ) {
         Text("기차").tag(true)
         Text("배").tag(false)
-      }.pickerStyle(.segmented).frame(width: 150)
+      }.pickerStyle(.segmented).frame(width: 150).disabled(!focus.savedVoyage.canTransfer)
       Picker(
         "탈것", selection: Binding(get: { focus.vehicle }, set: { focus.configure(vehicle: $0) })
       ) {
@@ -210,16 +212,42 @@ struct JourneyJournal: View {
               Text(session.state == "finished" ? "마친 여행" : "진행 중").font(.caption).foregroundStyle(
                 .secondary)
             }
-            HStack(spacing: 12) {
-              ForEach(WorldTravel.arrivals(sessionID: session.id, sessions: focus.history)) {
-                place in
-                Label(place.title, systemImage: "mappin").font(.callout).foregroundStyle(
+            if let log = focus.travelLogs.first(where: { $0.id == session.id }) {
+              Text(
+                "\(WorldGraph.place(log.departure.node).title) → \(WorldGraph.place(log.arrival.node).title) · 가상 거리 \(log.distanceKm.formatted(.number.precision(.fractionLength(1)))) km"
+                  + (log.legacy ? " · 이전 여정" : "")
+              )
+              .font(.system(size: 13)).foregroundStyle(.secondary)
+              let passed = log.pieces.compactMap { p -> String? in
+                guard let edge = WorldGraph.link(p.edge), abs(p.toKm - edge.km) < 0.001 else {
+                  return nil
+                }
+                return WorldGraph.place(edge.to).title
+              }
+              if !passed.isEmpty {
+                Text("통과한 곳 · " + passed.joined(separator: " → ")).font(.system(size: 13))
+                  .foregroundStyle(.secondary)
+              }
+            }
+            if let log = focus.travelLogs.first(where: { $0.id == session.id }) {
+              let places = log.found.keys.sorted().map { WorldGraph.place($0).title }
+              let scenery = (log.scenery ?? [:]).keys.sorted().compactMap {
+                WorldGraph.landmarkTitles[$0]
+              }
+              if !places.isEmpty {
+                Text("발견한 곳 · " + places.joined(separator: " · ")).font(.callout).foregroundStyle(
                   Color.studyAccent)
+              }
+              if !scenery.isEmpty {
+                Text("만난 풍경 · " + scenery.joined(separator: " · ")).font(.system(size: 13))
+                  .foregroundStyle(.secondary)
               }
             }
             if let b = focus.store.blocks.first(where: { $0.id == session.blockID }) {
               Label(
-                focus.store.status(b) == .done ? "학습 완료 · \(b.title)" : "학습 미완료 · \(b.title)",
+                focus.store.status(b) == .done
+                  ? "학습 완료 · \(b.title)"
+                  : focus.store.isCancelled(b) ? "계획 취소 · \(b.title)" : "학습 미완료 · \(b.title)",
                 systemImage: focus.store.status(b) == .done ? "checkmark.circle" : "circle"
               ).font(.callout).foregroundStyle(.secondary)
             }

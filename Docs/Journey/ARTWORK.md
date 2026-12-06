@@ -1,5 +1,25 @@
 # Journey 2D 아트 출처와 제작 지시
 
+2026-12-07 개선판은 기존 13개를 보존하고 아래 9개를 더해 총 22개 PNG를 사용한다. 파노라마 가장자리는 렌더러에서 겹침과 알파 페이드로 연결하며, 원본 이미지는 수정하지 않는다.
+
+## 장기 세계 확장 원화 · 2026-12-07
+
+공통 제작 지시: original premium hand-painted 2D gouache illustration for the existing Study Blocks world, delicate warm brushwork, coherent scale and atmosphere, no 3D render, people, vehicles, text, labels, official logos or watermark. 아래는 실제 생성·선택에 사용한 구도 및 제약의 요약이며, 이전 13개와 동일하게 내장 ImageGen으로 제작했다.
+
+| 에셋 | 제작 지시와 용도 |
+| --- | --- |
+| JourneyAtlasMap | 14:10 label-free illustrated atlas. A northern mainland with northwest forests, central farmland and northeast snowy ridges; central-right sea, southeast amber archipelago, western rivers. Top-down paper map with fine coastlines and no painted route labels. |
+| JourneyMeadow | Extra-wide 3:1 open agricultural plain, winding river, far stone viaduct, small farm buildings, broad sky. No large mountain/lake composition; quiet sage, honey and teal palette. |
+| JourneyAlpine | Extra-wide 3:1 alpine valley. Spruce-covered cliff at left, deep valley, tiny village on opposite hillside, snowy ridge far right, layered haze. No foreground train or track. |
+| JourneyHarbor | Extra-wide 3:1 water-level harbor. Broad teal water across lower half, ochre quay town on right, distant headland on left and lighthouse breakwater. Fine architecture and moored sailboats. |
+| JourneyIslands | Extra-wide 3:1 low chalk islands and umbrella pines; small ochre lighthouse far left, open sea on right. No large central mountains. Warm, airy coastal gouache. |
+| JourneyNearTrees | Transparent 3:1 close vegetation layer. Birch branches at left 20%, spruce branches at right 18%, clear center 65%, ferns along bottom 12%. No sky/ground rectangle. Used at the screen edges with gentle sway; existing Forest art remains the moving middle layer. |
+| JourneyBridge | Transparent 3:1 straight seven-arch limestone viaduct. Deck at 18% from top; carefully painted masonry, arch openings fully transparent. No ground, train or water. |
+| JourneyForwardCoast | 16:10 forward railway composition: tracks converge from bottom toward center at 48% height and distant tunnel; pine cliffs on left, sea on right. No cabin frame. |
+| JourneyLighthouse | Transparent 3:2 rocky islet with ivory/ochre lighthouse, cottage and umbrella pine. Targeted ImageGen edit removed the surrounding backdrop/halo while preserving the architecture and rocks. Final PNG contains true alpha; native compositing was inspected. |
+
+이 이미지들은 배경·중경·전경·위치 기반 사건으로 조합한다. 지도나 파노라마가 무한히 새로 생성되는 구조는 아니다. 배경에 그려진 작은 항구/마을은 원화 일부이며, 개별 건물마다 독립 애니메이션을 제공하지 않는다.
+
 도구는 **내장 ImageGen**이다. 별도 이미지 API 키나 외부 에셋 다운로드를 사용하지 않았다. 모든 최종 PNG는 `StudyBlocks/Assets.xcassets`에 포함된다. 차량 이미지는 4행 아틀라스의 각 영역을 SpriteKit 텍스처로 읽으며 원본 알파를 유지한다. 3D 메시·모델·타사 공식 로고·음악은 포함하지 않는다. 기존 MIT 라이선스 파일은 수정하지 않았다.
 
 아래는 최종 에셋의 프롬프트 세트다. 공통 제약은 original premium hand-painted 2D gouache indie-game illustration, no 3D render, no people, text, logos or watermarks이며, 투명 레이어는 실제 알파 배경을 요청했다.

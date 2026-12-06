@@ -13,7 +13,7 @@ struct TodayView: View {
         let blocks = store.dayBlocks(app.selectedDay)
         let done = blocks.filter { store.status($0) == .done }
         let pending = blocks.filter { store.status($0) != .done }
-        let overdue = store.blocks.filter { !$0.archived && $0.day < StudyDate.key() && store.status($0) != .done }
+        let overdue = store.blocks.filter { store.isScheduled($0) && $0.day < StudyDate.key() && store.status($0) != .done }
 
         IndexScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -589,7 +589,9 @@ struct BlockCard: View {
     let store: StudyStore
     let block: StudyBlock
     @State private var editing = false
+    @State private var moving = false
     @State private var isTargeted = false
+    @State private var hovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isSnapshotCapture) private var isSnapshotCapture
 
@@ -667,30 +669,17 @@ struct BlockCard: View {
                     }
                 }
 
-                Button {
-                    editing = true
-                } label: {
-                    Text(block.title)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(done ? Color.graphite.opacity(0.78) : Color.graphite)
-                        .strikethrough(done, color: .secondary.opacity(0.45))
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .layoutPriority(1)
-
-                if !block.details.isEmpty {
-                    Text(block.details)
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if block.kind == .lecture, let course {
-                    LectureProgressContext(course:course,store:store)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 20) {
+                        taskTitle(course: course, done: done).frame(minWidth: 210, maxWidth: .infinity, alignment: .leading)
+                        if block.kind == .lecture, let course {
+                            LectureProgressContext(course: course, store: store).frame(width: 245)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        taskTitle(course: course, done: done)
+                        if block.kind == .lecture, let course { LectureProgressContext(course: course, store: store) }
+                    }
                 }
                 let metadata = Text(buildMetadata(course: course, done: done))
                     .font(.system(size: 12.5).monospacedDigit())
@@ -698,14 +687,6 @@ struct BlockCard: View {
                 let actions = HStack(spacing: 8) {
                     if !done { Button { app.page = .journey;app.focus?.start(block: block) } label: { Image(systemName: "sun.horizon").frame(width: 30, height: 28) }.buttonStyle(.plain).foregroundStyle(Color.studyAccent).help("이 학습으로 집중 여행 시작").accessibilityLabel("\(block.subject) 집중 여행 시작") }
                     if block.kind == .lecture {
-                        if let lesson = block.lesson {
-                            Text("\(lesson)강")
-                                .font(.system(size: 12.5, weight: .medium).monospacedDigit())
-                                .foregroundStyle(done ? .secondary : Color.graphite)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 5)
-                                .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 4))
-                        }
                         if let url = courseURL {
                             Link(destination: url) {
                                 HStack(spacing: 3) {
@@ -722,13 +703,6 @@ struct BlockCard: View {
                             .buttonStyle(.plain)
                             .help("외부 인강 플랫폼에서 강좌 열기")
                         }
-                    } else {
-                        Text("\(block.quantity)\(block.unit)")
-                            .font(.system(size: 12.5, weight: .medium).monospacedDigit())
-                            .foregroundStyle(done ? .secondary : Color.graphite)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 4))
                     }
 
                     if !done {
@@ -779,7 +753,7 @@ struct BlockCard: View {
                     }
                 }
             }
-            .padding(.vertical, 19)
+            .padding(.vertical, 17)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.trailing, 14)
@@ -796,19 +770,46 @@ struct BlockCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: IndexTokens.cardRadius)
                 .stroke(
-                    isTargeted ? Color.studyAccent : Color.subject(block.subject).opacity(active ? 0.65 : (done ? 0.18 : (block.isCore ? 0.32 : 0.20))),
+                    isTargeted ? Color.studyAccent : Color.subject(block.subject).opacity(active || hovered ? 0.65 : (done ? 0.18 : (block.isCore ? 0.32 : 0.20))),
                     lineWidth: isTargeted ? 2 : 1
                 )
         )
+        .onHover { hovered = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovered)
         .contextMenu {
             cardMenuItems(done: done, active: active, course: course, courseURL: courseURL)
         }
         .modifier(BlockDragModifier(enabled: !isSnapshotCapture, idString: block.id.uuidString, isTargeted: $isTargeted) { sourceID in
             app.perform { try store.reorder(sourceID, before: block.id, day: block.day) }
         })
+        .sheet(isPresented: $moving) { MovePlanSheet(app: app, block: block) }
         .sheet(isPresented: $editing) {
             BlockEditor(app: app, store: store, day: block.day, block: block)
         }
+    }
+
+    private func taskTitle(course: Course?, done: Bool) -> some View {
+        Button { editing = true } label: {
+            HStack(alignment: .top, spacing: 13) {
+                VStack(spacing: 2) {
+                    if block.kind == .lecture, let lesson=block.lesson {
+                        Text("\(lesson)").font(.system(size: 25, weight: .semibold, design: .rounded).monospacedDigit())
+                        Text("강").font(.system(size: 12, weight: .medium))
+                    } else {Image(systemName: block.kind.symbol).font(.system(size: 22, weight: .regular))}
+                }.foregroundStyle(Color.subject(block.subject)).frame(width: 49, height: 58)
+                    .background(Color.subject(block.subject).opacity(done ? 0.06 : 0.10), in: RoundedRectangle(cornerRadius: 7))
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(block.kind == .lecture && block.title == "\(course?.title ?? "") · \(block.lesson ?? 0)강" ? course?.title ?? block.title : block.title)
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(done ? Color.graphite.opacity(0.78) : Color.graphite)
+                        .strikethrough(done, color: .secondary.opacity(0.45)).multilineTextAlignment(.leading)
+                        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    if block.kind != .lecture {
+                        Text("\(block.quantity)\(block.unit) · \(block.kind.label)").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.subject(block.subject))
+                    }
+                    if !block.details.isEmpty {Text(block.details).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)}
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }.buttonStyle(.plain)
     }
 
     private func buildMetadata(course: Course?, done: Bool) -> String {
@@ -816,7 +817,9 @@ struct BlockCard: View {
             let info = [course.teacher, course.platform].filter { !$0.isEmpty }.joined(separator: " · ")
             return info.isEmpty ? "인강" : info
         }
-        return block.kind.label
+        if let occurrence=block.occurrenceDay {return "\(StudyDate.label(occurrence,format:"M월 d일")) 복습"}
+        if block.originalDay != block.day {return "\(StudyDate.label(block.originalDay,format:"M월 d일")) 계획에서 이동"}
+        return ""
     }
 
     @ViewBuilder
@@ -827,6 +830,10 @@ struct BlockCard: View {
             Button(active ? "대기로 변경" : "진행 중으로 변경") {
                 app.perform { try store.setStatus(block, active ? .pending : .active) }
             }
+            if block.day != StudyDate.key() {
+                Button("오늘로 이동") { app.move(block, to: StudyDate.key()) }
+            }
+            Button("원하는 날짜로 이동…") { moving = true }
             Button("다음 날로 미루기") {
                 app.move(block, to: StudyDate.adding(block.day, days: 1))
             }
@@ -853,6 +860,7 @@ struct BlockCard: View {
         Divider()
         Button("위로 이동") { moveUp() }
         Button("아래로 이동") { moveDown() }
+        if !done { Button("계획 취소", role: .destructive) { app.cancelPlan(block) } }
         Button("보관") { app.perform { try store.archive(block) } }
     }
 
@@ -871,22 +879,26 @@ struct BlockCard: View {
     }
 }
 
-struct LectureProgressContext:View {
-    let course:Course
-    let store:StudyStore
-    var body:some View {
-        let completed=store.completedLessons(course).filter {$0<=course.total}.count
-        VStack(alignment:.leading,spacing:8) {
-            HStack(spacing:12) {
-                Text("\(completed) / \(course.total)강 완료").font(.system(size:13,weight:.semibold).monospacedDigit())
-                Spacer(minLength:0)
-                Text("남은 \(max(0,course.total-completed))강").font(.system(size:13).monospacedDigit()).foregroundStyle(.secondary)
-                if let next=store.nextLesson(course) {Text("다음 \(next)강").font(.system(size:13,weight:.semibold)).foregroundStyle(Color.subject(course.subject))}
-                else {Label("완강",systemImage:"checkmark.circle.fill").font(.system(size:13,weight:.semibold)).foregroundStyle(Color.studyAccent)}
+struct LectureProgressContext: View {
+    let course: Course
+    let store: StudyStore
+    var body: some View {
+        let completed=store.completedLessons(course).count
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(completed) / \(course.total)강 완료").font(.system(size: 14, weight: .semibold).monospacedDigit())
+                Spacer(minLength: 8)
+                Text("\(Int(round(Double(completed)/Double(max(1, course.total))*100)))%").font(.system(size: 13).monospacedDigit()).foregroundStyle(.secondary)
             }
-            IndexProgressBar(value: Double(completed), total: Double(max(1, course.total)), tint: .subject(course.subject))
+            IndexProgressBar(value: Double(completed), total: Double(max(1, course.total)), tint: .subject(course.subject), height: 7)
                 .accessibilityLabel("수강 진도 \(completed)/\(course.total)강")
-        }.padding(12).background(Color.card.opacity(0.55),in:RoundedRectangle(cornerRadius:6))
+            HStack {
+                Text("남은 \(max(0, course.total-completed))강").foregroundStyle(.secondary)
+                Spacer()
+                if let next=store.nextLesson(course) { Text("다음 \(next)강").foregroundStyle(Color.subject(course.subject)) }
+                else { Label("완강",systemImage: "checkmark.circle.fill").foregroundStyle(Color.studyAccent) }
+            }.font(.system(size: 13, weight: .medium))
+        }.padding(13).background(Color.card.opacity(0.58), in: RoundedRectangle(cornerRadius: 7))
     }
 }
 

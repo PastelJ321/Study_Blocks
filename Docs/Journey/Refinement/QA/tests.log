@@ -1,0 +1,415 @@
+[0/1] Planning build
+Building for debugging...
+[0/6] Write sources
+[2/6] Write swift-version--58304C5D6DBC2206.txt
+[4/8] Compiling StudyCore VoyageEngine.swift
+[5/8] Emitting module StudyCore
+[5/10] Write Objects.LinkFileList
+[6/12] Linking PersistenceProbe
+[7/12] Applying PersistenceProbe
+[9/12] Emitting module StudyCoreTests
+[10/12] Compiling StudyCoreTests RefinementTests.swift
+[11/13] Emitting module StudyBlocksPackageTests
+[11/13] Write Objects.LinkFileList
+[12/13] Linking StudyBlocksPackageTests
+Build complete! (2.81s)
+Test Suite 'All tests' started at 2026-12-07 02:19:08.744.
+Test Suite 'StudyBlocksPackageTests.xctest' started at 2026-12-07 02:19:08.745.
+Test Suite 'JourneyTests' started at 2026-12-07 02:19:08.745.
+Test Case '-[StudyCoreTests.JourneyTests testActualV1FileMigratesWithoutLosingStudyData]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testActualV1FileMigratesWithoutLosingStudyData]' passed (0.323 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testAllVehicleCameraAndRouteConfigurations]' started.
+Test Case '-[StudyCoreTests.JourneyTests testAllVehicleCameraAndRouteConfigurations]' passed (0.001 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testBackupFailureRestoresObservedJourneyValues]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testBackupFailureRestoresObservedJourneyValues]' passed (0.025 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testBackupV2RoundTripAndLegacyV1Import]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testBackupV2RoundTripAndLegacyV1Import]' passed (0.034 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testFocusNeverCompletesStudyAndCannotDuplicateActiveSession]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testFocusNeverCompletesStudyAndCannotDuplicateActiveSession]' passed (0.023 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testFocusSaveFailureRollsBackRecord]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testFocusSaveFailureRollsBackRecord]' passed (0.017 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testInvalidConfigurationAndFinishedSessionIdempotence]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testInvalidConfigurationAndFinishedSessionIdempotence]' passed (0.016 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testInvalidJourneyBackupRejectedBeforeMutation]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testInvalidJourneyBackupRejectedBeforeMutation]' passed (0.012 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testMonotonicPauseResumeAndWallClockCorrection]' started.
+Test Case '-[StudyCoreTests.JourneyTests testMonotonicPauseResumeAndWallClockCorrection]' passed (0.001 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSeoulMidnightAttribution]' started.
+Test Case '-[StudyCoreTests.JourneyTests testSeoulMidnightAttribution]' passed (0.000 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSleepAndRecoveryDoNotAccrueOfflineTime]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyTests testSleepAndRecoveryDoNotAccrueOfflineTime]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.JourneyTests testSpatialProgressIsContinuousWhenChangingVehicle]' started.
+Test Case '-[StudyCoreTests.JourneyTests testSpatialProgressIsContinuousWhenChangingVehicle]' passed (0.000 seconds).
+Test Suite 'JourneyTests' passed at 2026-12-07 02:19:09.212.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.465 (0.467) seconds
+Test Suite 'JourneyWorldTests' started at 2026-12-07 02:19:09.212.
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalBelongsToSessionThatCrossedLocationAndSurvivesBackup]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalBelongsToSessionThatCrossedLocationAndSurvivesBackup]' passed (0.032 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalSnapshotsSurviveClockReorderingAndBackup]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testArrivalSnapshotsSurviveClockReorderingAndBackup]' passed (0.029 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testDuplicateSubjectMetadataIsRejectedBeforeRestore]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testDuplicateSubjectMetadataIsRejectedBeforeRestore]' passed (0.017 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testFailedRestorePreservesSubjectMetadata]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testFailedRestorePreservesSubjectMetadata]' passed (0.017 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testFiveDayAchievementRemainsAfterAWeekAndIgnoresDuplicateDays]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testFiveDayAchievementRemainsAfterAWeekAndIgnoresDuplicateDays]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testLegacyDiscoveryMetadataSurvivesCheckpointsAndBackup]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testLegacyDiscoveryMetadataSurvivesCheckpointsAndBackup]' passed (0.026 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testLiveElapsedReplacesCheckpointInsteadOfDoubleCounting]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testLiveElapsedReplacesCheckpointInsteadOfDoubleCounting]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testRealV2StoreMigratesToV3WithoutChangingFocusOrStudyData]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testRealV2StoreMigratesToV3WithoutChangingFocusOrStudyData]' passed (0.059 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testSessionAndSubjectInsertionAreAtomic]' started.
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testSessionAndSubjectInsertionAreAtomic]' passed (0.008 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testSubjectMetadataAndIndependentBlockCompletion]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testSubjectMetadataAndIndependentBlockCompletion]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testVehicleSelectionWithoutFocusTimeIsNotATraveledLeg]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testVehicleSelectionWithoutFocusTimeIsNotATraveledLeg]' passed (0.012 seconds).
+Test Case '-[StudyCoreTests.JourneyWorldTests testWorldContinuesAcrossSubjectsAndUnlocksPortAtBoundary]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.JourneyWorldTests testWorldContinuesAcrossSubjectsAndUnlocksPortAtBoundary]' passed (0.022 seconds).
+Test Suite 'JourneyWorldTests' passed at 2026-12-07 02:19:09.475.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.261 (0.264) seconds
+Test Suite 'RefinementTests' started at 2026-12-07 02:19:09.475.
+Test Case '-[StudyCoreTests.RefinementTests testActualV3DiskMigrationPreservesFocusAndAllLegacyDiscoveries]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testActualV3DiskMigrationPreservesFocusAndAllLegacyDiscoveries]' passed (0.061 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testCancelChangesPendingWeeklyAmountButNeverAchieved]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testCancelChangesPendingWeeklyAmountButNeverAchieved]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testCancellationFailureRollsBackAndDuplicateRestoreIsRejected]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testCancellationFailureRollsBackAndDuplicateRestoreIsRejected]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testCancelLectureKeepsProgressSuppressesSuggestionsAndRestores]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testCancelLectureKeepsProgressSuppressesSuggestionsAndRestores]' passed (0.019 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testCancelledRecurrenceDoesNotReappearOrStopRule]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testCancelledRecurrenceDoesNotReappearOrStopRule]' passed (0.015 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testCheckpointIdempotenceAndWorldRollbackOnSaveFailure]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testCheckpointIdempotenceAndWorldRollbackOnSaveFailure]' passed (0.017 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testEightHourSessionAndTwoHundredHourWorldRemainFiniteAndKeepMoving]' started.
+Test Case '-[StudyCoreTests.RefinementTests testEightHourSessionAndTwoHundredHourWorldRemainFiniteAndKeepMoving]' passed (0.191 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testFirstDepartureIsVisitedAndDefaultPathContinuesForward]' started.
+Test Case '-[StudyCoreTests.RefinementTests testFirstDepartureIsVisitedAndDefaultPathContinuesForward]' passed (0.001 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testGraphIsConnectedAndModeChangesOnlyAtPorts]' started.
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testGraphIsConnectedAndModeChangesOnlyAtPorts]' passed (0.010 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testMoveAcrossWeeksKeepsIdentityAndCanReturnToOriginalOrder]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testMoveAcrossWeeksKeepsIdentityAndCanReturnToOriginalOrder]' passed (0.015 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testMoveFailurePreservesDateOrderAndHistory]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testMoveFailurePreservesDateOrderAndHistory]' passed (0.010 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testQueuedRailSeaRailTransferAndSessionLegsAreConsistent]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testQueuedRailSeaRailTransferAndSessionLegsAreConsistent]' passed (0.021 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testRestoreFailureKeepsWorldAndCancelledPlan]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testRestoreFailureKeepsWorldAndCancelledPlan]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testRestoreLectureConflictAndStaleProposalCannotReviveCancelledPlan]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testRestoreLectureConflictAndStaleProposalCannotReviveCancelledPlan]' passed (0.013 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testTwoHundredHourSeaJourneyKeepsRouteReceiptsAndScenery]' started.
+Test Case '-[StudyCoreTests.RefinementTests testTwoHundredHourSeaJourneyKeepsRouteReceiptsAndScenery]' passed (0.275 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testV4BackupKeepsCancelledPlanChoicesPositionAndTravelLog]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testV4BackupKeepsCancelledPlanChoicesPositionAndTravelLog]' passed (0.034 seconds).
+Test Case '-[StudyCoreTests.RefinementTests testVehicleSpeedAffectsDistanceButNotFocusTime]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.RefinementTests testVehicleSpeedAffectsDistanceButNotFocusTime]' passed (0.027 seconds).
+Test Suite 'RefinementTests' passed at 2026-12-07 02:19:10.231.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.753 (0.756) seconds
+Test Suite 'StudyCoreTests' started at 2026-12-07 02:19:10.231.
+Test Case '-[StudyCoreTests.StudyCoreTests testBackupRoundTripAndValidationAreAtomic]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testBackupRoundTripAndValidationAreAtomic]' passed (0.030 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseMetadataUpdatesLinkedBlocksAndKeepsCustomTitles]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseMetadataUpdatesLinkedBlocksAndKeepsCustomTitles]' passed (0.016 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseResizePreservesHistoryAndRequiresConfirmation]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseResizePreservesHistoryAndRequiresConfirmation]' passed (0.015 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseURLAndPlannedHelpers]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testCourseURLAndPlannedHelpers]' passed (0.015 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testDiskPersistenceAfterNewContainer]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testDiskPersistenceAfterNewContainer]' passed (0.028 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testDuplicateCompletionAndUndoAcrossScreens]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testDuplicateCompletionAndUndoAcrossScreens]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testGeneralBlockAndIndependentProblemProgress]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testGeneralBlockAndIndependentProblemProgress]' passed (0.016 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testNextLessonAndFinalCompletion]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testNextLessonAndFinalCompletion]' passed (0.015 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testRecurringReviewDoesNotDuplicateAfterMoveOrArchive]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testRecurringReviewDoesNotDuplicateAfterMoveOrArchive]' passed (0.017 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testReorderAndMoveRetainSingleBlock]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testReorderAndMoveRetainSingleBlock]' passed (0.012 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testRolloverMovesIdentityAndCapsBacklog]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testRolloverMovesIdentityAndCapsBacklog]' passed (0.039 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSaveFailureRollsBackWholeOperation]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testSaveFailureRollsBackWholeOperation]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSeoulMidnightAndWeekBoundary]' started.
+Test Case '-[StudyCoreTests.StudyCoreTests testSeoulMidnightAndWeekBoundary]' passed (0.002 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSkippedLessonAndMultiplePlannedLectures]' started.
+CoreData: error: unable to check registration for pwarning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+osting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testSkippedLessonAndMultiplePlannedLectures]' passed (0.014 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testSuggestionsAreIdempotentAndRespectManualBlocks]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testSuggestionsAreIdempotentAndRespectManualBlocks]' passed (0.018 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testTrimmedHistorySurvivesBackupAndCanBeUndone]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testTrimmedHistorySurvivesBackupAndCanBeUndone]' passed (0.023 seconds).
+Test Case '-[StudyCoreTests.StudyCoreTests testWeeklyQuantityAndUndo]' started.
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+CoreData: error: unable to check registration for posting store changed notification
+Test Case '-[StudyCoreTests.StudyCoreTests testWeeklyQuantityAndUndo]' passed (0.023 seconds).
+Test Suite 'StudyCoreTests' passed at 2026-12-07 02:19:10.546.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.311 (0.314) seconds
+Test Suite 'StudyBlocksPackageTests.xctest' passed at 2026-12-07 02:19:10.546.
+	 Executed 58 tests, with 0 failures (0 unexpected) in 1.791 (1.801) seconds
+Test Suite 'All tests' passed at 2026-12-07 02:19:10.546.
+	 Executed 58 tests, with 0 failures (0 unexpected) in 1.791 (1.802) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-07",
+  "xcode": "27.2",
+  "macOS": "26.6.2",
+  "deploymentTarget": "14.0",
+  "debugBuild": "passed",
+  "releaseBuild": "passed",
+  "architectures": [
+    "x86_64",
+    "arm64"
+  ],
+  "codesignVerify": "passed; local ad-hoc signing, not notarized",
+  "zipIntegrity": "passed",
+  "bundleIdentifier": "com.pastelj.studyblocks",
+  "version": "1.1.1",
+  "build": "3",
+  "zipSHA256": "2a13f02dc06f6f3f344b30c54a22d666aa9e7d5efdb164f4f6bb861fd9d628ed",
+  "tests": 58,
+  "testFailures": 0,
+  "realRebootTested": false,
+  "realSystemSleepTested": false,
+  "activeLongDurationPerformanceMeasured": false
+}

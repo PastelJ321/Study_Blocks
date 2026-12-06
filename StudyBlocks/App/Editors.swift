@@ -1,17 +1,20 @@
 import SwiftUI
+import AppKit
 
 let subjects = ["국어", "수학", "영어", "과학", "사회", "한국사", "기타"]
 
 struct EditorFrame<Content: View>: View {
     let title: String, saveTitle: String
+    var saveDisabled = false
     let save: () -> Void
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                RoundedRectangle(cornerRadius: 2).fill(Color.studyAccent).frame(width: 4, height: 25)
                 Text(title)
-                    .font(.title2.bold())
+                    .font(.system(size: 21, weight: .semibold))
                     .foregroundStyle(Color.graphite)
                 Spacer()
                 Button { dismiss() } label: { Image(systemName: "xmark") }
@@ -28,6 +31,7 @@ struct EditorFrame<Content: View>: View {
                 Spacer()
                 Button("취소") { dismiss() }
                 Button(saveTitle, action: save)
+                    .disabled(saveDisabled)
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             }
@@ -35,7 +39,7 @@ struct EditorFrame<Content: View>: View {
             .padding(.vertical, 16)
             .background(Color.card)
         }
-        .frame(width: 540)
+        .frame(width: 560)
         .fixedSize(horizontal: true, vertical: false)
     }
 }
@@ -81,7 +85,7 @@ struct CourseEditor: View {
                             ForEach(["EBSi", "메가스터디", "대성마이맥", "이투스"], id: \.self) { p in
                                 Button(p) { draft.platform = p }
                                     .buttonStyle(.bordered)
-                                    .controlSize(.mini)
+                                    .controlSize(.small)
                             }
                         }
                     }
@@ -98,12 +102,12 @@ struct CourseEditor: View {
                         }
                         HStack(spacing: 6) {
                             Text("빠른 선택:")
-                                .font(.caption2)
+                                .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                             ForEach([12, 15, 20, 30, 40, 50], id: \.self) { count in
                                 Button("\(count)강") { draft.total = count }
                                     .buttonStyle(.bordered)
-                                    .controlSize(.mini)
+                                    .controlSize(.small)
                             }
                         }
                     }
@@ -121,11 +125,11 @@ struct CourseEditor: View {
                             ? "처음부터 완강 상태로 등록됩니다."
                             : "시작 진도: \(validCompleted) / \(draft.total)강 완료 → 다음 \(validCompleted + 1)강부터 이어집니다."
                         )
-                        .font(.caption.monospacedDigit())
+                        .font(.system(size: 13).monospacedDigit())
                         .foregroundStyle(Color.studyAccent)
                     } else {
                         Text("개별 강의의 완료·취소 상태는 강좌 상세 화면에서 직접 수정할 수 있습니다.")
-                            .font(.caption)
+                            .font(.system(size: 13))
                             .foregroundStyle(.secondary)
                     }
                     Toggle("완강 목표일 설정", isOn: $hasTarget)
@@ -141,7 +145,9 @@ struct CourseEditor: View {
                 InlineError(message: error)
             }
             .formStyle(.grouped)
-            .frame(height: 520)
+            .font(.system(size: 14))
+            .controlSize(.regular)
+            .frame(height: min(520, (NSScreen.main?.visibleFrame.height ?? 800)-220))
         }
         .onAppear {
             if let course {
@@ -230,16 +236,16 @@ struct BlockEditor: View {
                             }
                             HStack {
                                 Text("\(store.completedLessons(c).count) / \(c.total)강 완료")
-                                    .font(.caption.monospacedDigit())
+                                    .font(.system(size: 13).monospacedDigit())
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text(store.nextUnplanned(c).map { "계획 가능한 다음 강의: \($0)강" } ?? "남은 강의가 모두 계획에 있습니다")
-                                    .font(.caption.weight(.medium).monospacedDigit())
+                                    .font(.system(size: 13, weight: .medium).monospacedDigit())
                                     .foregroundStyle(store.nextUnplanned(c) != nil ? Color.studyAccent : .secondary)
                             }
                         } else {
                             Text("등록된 강좌를 선택하면 다음 계획 가능한 강의 번호가 자동으로 입력됩니다.")
-                                .font(.caption)
+                                .font(.system(size: 13))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -269,12 +275,12 @@ struct BlockEditor: View {
                                 let presets = draft.unit == "문항" ? [5, 10, 15, 20, 30, 50] : (draft.unit == "쪽" ? [5, 10, 20, 30] : [1, 2, 3, 5])
                                 HStack(spacing: 6) {
                                     Text("빠른 분량:")
-                                        .font(.caption2)
+                                        .font(.system(size: 12))
                                         .foregroundStyle(.secondary)
                                     ForEach(presets, id: \.self) { val in
                                         Button("\(val)\(draft.unit)") { draft.quantity = val }
                                             .buttonStyle(.bordered)
-                                            .controlSize(.mini)
+                                            .controlSize(.small)
                                     }
                                 }
                             }
@@ -302,6 +308,8 @@ struct BlockEditor: View {
                 InlineError(message: error)
             }
             .formStyle(.grouped)
+            .font(.system(size: 14))
+            .controlSize(.regular)
             .frame(height: 450)
         }
         .onAppear {
@@ -388,6 +396,8 @@ struct GoalEditor: View {
                 InlineError(message: error)
             }
             .formStyle(.grouped)
+            .font(.system(size: 14))
+            .controlSize(.regular)
             .frame(height: 310)
         }
         .onAppear {
@@ -457,11 +467,13 @@ struct RuleEditor: View {
                 }
                 Toggle("반복 사용", isOn: $enabled)
                 Text("변경은 새로 생성되는 복습에 적용됩니다. 이미 만든 블록과 과거 기록은 유지됩니다.")
-                    .font(.caption)
+                    .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                 InlineError(message: error)
             }
             .formStyle(.grouped)
+            .font(.system(size: 14))
+            .controlSize(.regular)
             .frame(height: 360)
         }
         .onAppear {

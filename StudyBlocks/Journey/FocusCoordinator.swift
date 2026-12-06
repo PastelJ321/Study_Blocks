@@ -26,11 +26,53 @@ import SwiftUI
   var world: WorldTravel {
     WorldTravel(sessions: history, liveID: session?.id, liveElapsed: elapsed)
   }
-  var place: JourneyPlace {
-    JourneyAtlas.current(seconds: world.seconds(rail: vehicle.isTrain), rail: vehicle.isTrain)
+  var savedVoyage = VoyageState()
+  var travelLogs: [VoyageLog] = []
+  var voyage: VoyageState {
+    var state = savedVoyage
+    if let session, var log = travelLogs.first(where: { $0.id == session.id }) {
+      VoyageEngine.advance(
+        state: &state, log: &log, session: session, elapsed: elapsed, now: Date())
+    } else if state.canUse(vehicle) {
+      // At a port, preview the selected transport before the new session owns it.
+      state.vehicle = vehicle
+    }
+    return state
   }
-  var nextPlace: JourneyPlace? {
-    JourneyAtlas.next(seconds: world.seconds(rail: vehicle.isTrain), rail: vehicle.isTrain)
+  var place: WorldPlace { voyage.place }
+  var nextPlace: WorldPlace? { voyage.next }
+  var sceneSample: WorldSceneSample { VoyageEngine.sample(voyage) }
+  var canStart: Bool { savedVoyage.canUse(vehicle) }
+  var todayDistance: Double {
+    travelLogs.reduce(0) { $0 + ($1.distanceByDay[StudyDate.key()] ?? 0) }
+  }
+  func refreshWorld(reloadAll: Bool = false) throws {
+    savedVoyage = try store.voyage()
+    if reloadAll || travelLogs.isEmpty {
+      travelLogs = try store.voyageLogs()
+    } else if let session, let log = try store.voyageLog(for: session.id) {
+      if let index = travelLogs.firstIndex(where: { $0.id == log.id }) {
+        travelLogs[index] = log
+      } else {
+        travelLogs.append(log)
+      }
+    }
+  }
+  func choose(_ edge: WorldLink) {
+    if session != nil {
+      tick()
+      save()
+      if error != nil { return }
+    }
+    do {
+      try store.chooseDestination(edge)
+      try refreshWorld()
+      if savedVoyage.edge == nil && vehicle.transport != edge.transport {
+        vehicle = edge.transport == .rail ? .express : .ferry
+        if !vehicle.cameras.contains(camera) { camera = .follow }
+      }
+      error = nil
+    } catch { self.error = error.localizedDescription }
   }
   func subject(of s: FocusSession) -> String { store.focusSubject(s, details: details) }
   func todaySeconds(subject: String) -> Double {
@@ -44,7 +86,9 @@ import SwiftUI
     let finished = history.filter { $0.state == "finished" && $0.elapsed > 0 }
     var values: [String] = []
     if !finished.isEmpty { values.append("첫 여행") }
-    if world.seaUnlocked { values.append("철도에서 바다로") }
+    if history.contains(where: { $0.traveledLegs.contains { !$0.vehicle.isTrain } }) {
+      values.append("철도에서 바다로")
+    }
     if finished.contains(where: { $0.traveledLegs.contains { $0.vehicle == .steam } }) {
       values.append("증기기관차 여행")
     }
@@ -63,14 +107,12 @@ import SwiftUI
     }
     return values
   }
-  var todaysDiscoveries: [JourneyPlace] {
+  var todaysDiscoveries: [WorldPlace] {
     let ids = Set(
-      history.flatMap {
-        $0.legs.flatMap {
-          ($0.discoveries ?? [:]).filter { StudyDate.key($0.value) == StudyDate.key() }.map(\.key)
-        }
+      travelLogs.flatMap {
+        $0.found.filter { StudyDate.key($0.value) == StudyDate.key() }.map(\.key)
       })
-    return (JourneyAtlas.railway + JourneyAtlas.sea).filter { ids.contains($0.id) }
+    return WorldGraph.places.filter { ids.contains($0.id) }
   }
   var timeText: String { Self.format(elapsed) }
   var todaySeconds: Double {
@@ -115,6 +157,7 @@ import SwiftUI
     do {
       history = try store.focusSessions()
       details = try store.focusDetails()
+      try refreshWorld(reloadAll: true)
       session = history.first { $0.state != "finished" }
       if let s = session {
         clock = FocusClock(
@@ -133,7 +176,8 @@ import SwiftUI
       } else {
         clock = nil
         elapsed = 0
-        route = place.route
+        vehicle = savedVoyage.vehicle
+        route = sceneSample.route
       }
     } catch { self.error = error.localizedDescription }
   }
@@ -144,11 +188,11 @@ import SwiftUI
       return
     }
     do {
-      guard vehicle.isTrain || world.seaUnlocked else {
-        error = "모래빛 항구역에 도착하면 배로 갈아탈 수 있어요."
+      guard canStart else {
+        error = "다음 항구에서 이동 수단을 갈아탈 수 있어요."
         return
       }
-      route = place.route
+      route = sceneSample.route
       session = try store.startFocus(
         block: block, vehicle: vehicle, route: route, camera: camera, light: light, goal: goal,
         subject: subject)
@@ -157,6 +201,7 @@ import SwiftUI
       history = try store.focusSessions()
       details = try store.focusDetails()
       subject = self.subject(of: session!)
+      try refreshWorld()
       error = nil
       windows?.showImmersive()
     } catch { self.error = error.localizedDescription }
@@ -165,30 +210,8 @@ import SwiftUI
     guard clock != nil else { return }
     clock?.sample(uptime: ProcessInfo.processInfo.systemUptime, wall: Date())
     elapsed = clock!.elapsed
-    if let s = session, route != place.route {
-      let nextRoute = place.route
-      do {
-        try store.focusTransaction(s) {
-          var legs = s.legs
-          legs.append(
-            JourneyLeg(
-              vehicle: vehicle, route: nextRoute, offset: elapsed,
-              worldStartSeconds: world.seconds(rail: vehicle.isTrain), light: light,
-              discoveries: [:]))
-          s.elapsed = elapsed
-          s.daysData = try JSONEncoder().encode(clock!.days)
-          s.legsData = try JSONEncoder().encode(legs)
-          s.routeRaw = nextRoute.rawValue
-          try store.annotateJourneyArrivals(s)
-        }
-        route = nextRoute
-      } catch {
-        pause(reason: "노선 저장 실패")
-        self.error = error.localizedDescription
-      }
-    }
     sinceSave += 1
-    if running && sinceSave >= 5 { save() }
+    if running && (sinceSave >= 5 || voyage.vehicle != vehicle) { save() }
   }
   func save(state: String? = nil, reason: String = "") {
     guard let session, let clock else { return }
@@ -196,6 +219,10 @@ import SwiftUI
       try store.checkpointFocus(
         session, clock: clock, state: state ?? (clock.running ? "running" : "paused"),
         reason: reason)
+      try refreshWorld()
+      vehicle = session.vehicle
+      route = session.route
+      camera = session.camera
       sinceSave = 0
       error = nil
     } catch {
@@ -230,13 +257,19 @@ import SwiftUI
   ) {
     tick()
     let v = nextVehicle ?? vehicle
-    if session != nil && !v.isTrain && !world.seaUnlocked {
-      error = "항구역에 도착한 뒤 배로 갈아탈 수 있어요."
+    if session != nil {
+      save()
+      if error != nil { return }
+    }
+    guard savedVoyage.canUse(v) else {
+      error = "항구에서 기차와 배를 갈아탈 수 있어요."
       return
     }
     let r =
       nextRoute
-      ?? JourneyAtlas.current(seconds: world.seconds(rail: v.isTrain), rail: v.isTrain).route
+      ?? (v.isTrain
+        ? (sceneSample.biome == .coast || sceneSample.biome == .harbor ? .coast : .countryside)
+        : (sceneSample.biome == .ocean ? .ocean : .islands))
     let c = nextCamera ?? (v.cameras.contains(camera) ? camera : .follow)
     let l = nextLight ?? light
     do {
@@ -252,14 +285,14 @@ import SwiftUI
             legs.append(
               JourneyLeg(
                 vehicle: v, route: r, offset: elapsed,
-                worldStartSeconds: world.seconds(rail: v.isTrain), light: l, discoveries: [:]))
+                light: l))
             s.legsData = try JSONEncoder().encode(legs)
           }
           s.vehicleRaw = v.rawValue
           s.routeRaw = r.rawValue
           s.cameraRaw = c.rawValue
           s.lightRaw = l.rawValue
-          try store.annotateJourneyArrivals(s)
+          try store.advanceVoyage(s, now: Date())
         }
       }
       vehicle = v

@@ -6,14 +6,48 @@ import StudyCore
         let args = CommandLine.arguments
         guard args.count == 3 else { fatalError("Usage: PersistenceProbe write|read|seed|journey-seed STORE_PATH") }
         let store = try StudyStore(container: StudyStore.makeContainer(url: URL(fileURLWithPath: args[2])))
+        if args[1] == "long-write" {
+            guard store.blocks.isEmpty,try store.focusSessions().isEmpty else {fatalError("Use a fresh verification store")}
+            var cd=CourseDraft();cd.title="8시간 저장 검증";cd.total=30;cd.completed=12
+            let course=try store.addCourse(cd)
+            var bd=BlockDraft();bd.kind = .lecture;bd.courseID=course.id;bd.lesson=13
+            let block=try store.addBlock(bd);try store.cancelPlan(block)
+            let f=try store.startFocus(block:nil,vehicle:.steam,route:.countryside,camera:.window,light:.sunset,subject:"수학")
+            let start=Date().addingTimeInterval(-28800)
+            try store.focusTransaction(f) {f.startedAt=start}
+            var clock=FocusClock(running:true,uptime:0,wall:start)
+            for elapsed in stride(from:300,through:28800,by:300) {
+                clock.sample(uptime:Double(elapsed),wall:start.addingTimeInterval(Double(elapsed)))
+                try store.checkpointFocus(f,clock:clock,state:elapsed==28800 ? "finished" : "running",now:start.addingTimeInterval(Double(elapsed)))
+            }
+            try store.exportJSON().write(to:URL(fileURLWithPath:args[2]+".json"),options:.atomic)
+            print("LONG_WRITE_OK elapsed=\(f.elapsed) distance=\(try store.voyage().distanceKm) visited=\(try store.voyage().visited.count)")
+            return
+        }
+        if args[1] == "long-read" {
+            let data=try Data(contentsOf:URL(fileURLWithPath:args[2]+".json")),backup=try StudyStore.inspectBackup(data)
+            // Existing backup dates use ISO-8601 seconds; compare the same canonical encoding.
+            let current=try StudyStore.inspectBackup(store.exportJSON())
+            let f=try store.focusSessions().first!
+            guard f.elapsed==28800, f.state=="finished",current.voyage==backup.voyage,
+                  current.journeys==backup.journeys,store.cancellations.count==1,
+                  store.nextLesson(store.courses[0])==13,store.completedLessons(store.courses[0]).count==12,
+                  store.focusSubject(f,details:try store.focusDetails())=="수학" else {fatalError("Long persistence mismatch")}
+            let restored=try StudyStore(container:StudyStore.makeContainer(inMemory:true));try restored.restoreJSON(data)
+            let roundtrip=try StudyStore.inspectBackup(restored.exportJSON())
+            guard roundtrip.voyage==backup.voyage,roundtrip.journeys==backup.journeys,restored.cancellations.count==1 else {fatalError("Backup mismatch")}
+            print("LONG_READ_OK same position/log/distance/visits/subject/cancellation; backup restore OK")
+            return
+        }
         if args[1] == "journey-seed" {
             guard try store.focusSessions().isEmpty else {print("JOURNEY_ALREADY_SEEDED");return}
-            for (i,entry) in [(JourneyVehicle.passenger,"수학",1320.0),(JourneyVehicle.ferry,"영어",540.0)].enumerated() {
+            for (i,entry) in [(JourneyVehicle.express,"수학",17330.0),(JourneyVehicle.ferry,"영어",7200.0)].enumerated() {
                 let (vehicle,subject,seconds)=entry
+                if i==1 {try store.chooseDestination(WorldGraph.link("harbor-port")!)}
                 let block=store.blocks.first {$0.subject==subject && store.status($0) != .done}
                 let f=try store.startFocus(block:block,vehicle:vehicle,route:vehicle.isTrain ? .countryside : .islands,camera:.follow,light:i==0 ? .day : .sunset,subject:subject)
-                let start=Date().addingTimeInterval(-7200+Double(i)*2400)
-                try store.transaction {f.startedAt=start}
+                let start=Date().addingTimeInterval(i==0 ? -36000 : -7200)
+                try store.focusTransaction(f) {f.startedAt=start}
                 var c=FocusClock(running:true,uptime:0,wall:start);c.sample(uptime:seconds,wall:start.addingTimeInterval(seconds))
                 try store.checkpointFocus(f,clock:c,state:"finished",now:start.addingTimeInterval(seconds))
             }

@@ -17,6 +17,7 @@ import Combine
     var showNewCourse = false
     var showSettings = false
     var undoAction: (() throws -> Void)?
+    private var lastAutomaticRolloverDay: String?
     var undoLabel = "마지막 변경 취소"
     init() { openStore() }
     func openStore() {
@@ -40,18 +41,38 @@ import Combine
     }
     func move(_ block: StudyBlock, to day: String) {
         guard let store else { return }
-        let id = block.id, old = block.day
+        let id = block.id, old = block.day, oldOrder = block.order
         perform {
             try store.move(block, to: day)
-            undoAction = { if let b = store.blocks.first(where: { $0.id == id }) { try store.move(b, to: old) } }
+            undoAction = { if let b = store.blocks.first(where: { $0.id == id }) { try store.move(b, to: old, order: oldOrder) } }
             undoLabel = "날짜 변경 취소"
         }
     }
-    func undo() { if let action = undoAction { perform { try action(); undoAction = nil } } }
+    func cancelPlan(_ block: StudyBlock) {
+        guard let store else { return }
+        perform {
+            try store.cancelPlan(block)
+            undoAction = { try store.restorePlan(block) }
+            undoLabel = "계획 취소 되돌리기"
+            notice = "계획을 취소했습니다."
+        }
+    }
+    func restorePlan(_ block: StudyBlock) {
+        guard let store else { return }
+        perform {
+            try store.restorePlan(block)
+            undoAction = { try store.cancelPlan(block, allowCompleted: true) }
+            undoLabel = "계획 복원 되돌리기"
+            notice = "원래 날짜에 계획을 복원했습니다."
+        }
+    }
+    func undo() { if let action = undoAction { perform { try action(); undoAction = nil; notice = "변경을 되돌렸습니다." } } }
     func prepareDay(_ day: String) {
         perform {
             try store?.materialize(day: day)
-            if UserDefaults.standard.bool(forKey: "automaticRollover"), day == StudyDate.key() { _ = try store?.rollover(to: day) }
+            if UserDefaults.standard.bool(forKey: "automaticRollover"), day == StudyDate.key(), lastAutomaticRolloverDay != day {
+                _ = try store?.rollover(to: day);lastAutomaticRolloverDay = day
+            }
         }
     }
     // Opt-in launch report for native app regression checks. No effect during ordinary use.
@@ -114,6 +135,12 @@ import Combine
             (.today, true, CGSize(width: 1180, height: 800), "today-dark.png"),
             (.courses, true, CGSize(width: 1180, height: 800), "courses-dark.png"),
             (.plan, true, CGSize(width: 1180, height: 800), "plan-dark.png"),
+            (.history, true, CGSize(width: 1180, height: 800), "history-dark.png"),
+            (.courses, false, CGSize(width: 800, height: 600), "courses-compact.png"),
+            (.courses, true, CGSize(width: 800, height: 600), "courses-dark-compact.png"),
+            (.history, false, CGSize(width: 800, height: 600), "history-compact.png"),
+            (.history, true, CGSize(width: 800, height: 600), "history-dark-compact.png"),
+            (.plan, true, CGSize(width: 800, height: 600), "plan-dark-compact.png"),
             (.plan, false, CGSize(width: 800, height: 600), "plan-compact.png"),
             (.today, true, CGSize(width: 800, height: 600), "today-dark-compact.png"),
             (.today, false, CGSize(width: 840, height: 600), "today-compact.png")
@@ -165,7 +192,7 @@ import Combine
             guard size <= 20_000_000 else { throw StudyError.invalid("백업 파일은 20MB 이하만 가져올 수 있습니다.") }
             let data = try Data(contentsOf: url), b = try StudyStore.inspectBackup(data)
             let alert = NSAlert(); alert.messageText = "백업으로 복원할까요?"
-            alert.informativeText = "현재 데이터를 강좌 \(b.courses.count)개, 학습 블록 \(b.blocks.count)개, 여행 기록 \(b.focusSessions?.count ?? 0)개로 교체합니다. 현재 데이터는 복원 전 백업으로 보관합니다."
+            alert.informativeText = "현재 데이터를 강좌 \(b.courses.count)개, 학습 블록 \(b.blocks.count)개(취소 \(b.cancellations?.count ?? 0)개), 여행 기록 \(b.focusSessions?.count ?? 0)개로 교체합니다. 현재 데이터는 복원 전 백업으로 보관합니다."
             alert.addButton(withTitle: "복원"); alert.addButton(withTitle: "취소")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
             let folder = URL.applicationSupportDirectory.appendingPathComponent(StudyStore.bundleID).appendingPathComponent("Backups")
@@ -438,7 +465,7 @@ struct RootView: View {
                                     }
                                 }
                                 .tag(page)
-                                .padding(.vertical, 5)
+                                .padding(.vertical, 7)
                             }
                         }
                         .listStyle(.sidebar)
@@ -507,7 +534,7 @@ struct RootView: View {
                                 if app.undoAction != nil {
                                     Button("실행 취소") { app.undo(); app.notice = nil }
                                         .buttonStyle(.borderless)
-                                        .font(.caption.weight(.semibold))
+                                        .font(.system(size: 13, weight: .semibold))
                                         .foregroundStyle(Color.studyAccent)
                                 }
                                 Button {

@@ -236,6 +236,9 @@ public struct StudyEventRecord: Codable {
 }
 
 public struct StudyBackup: Codable {
+    public var voyage: VoyageState? = nil
+    public var journeys: [VoyageLog]? = nil
+    public var cancellations: [PlanCancellationRecord]? = nil
     public var focusDetails: [FocusDetailRecord]? = nil
     public var focusSessions: [FocusSessionRecord]? = nil
     public var formatVersion: Int
@@ -250,7 +253,10 @@ public struct StudyBackup: Codable {
 
 extension StudyStore {
     public func exportJSON() throws -> Data {
-        var backup = StudyBackup(formatVersion: 3, exportedAt: Date(), courses: courses.map(CourseRecord.init), completions: completions.map(LessonCompletionRecord.init), blocks: blocks.map(StudyBlockRecord.init), goals: goals.map(WeeklyGoalRecord.init), rules: rules.map(RecurrenceRuleRecord.init), events: events.map(StudyEventRecord.init))
+        var backup = StudyBackup(formatVersion: 4, exportedAt: Date(), courses: courses.map(CourseRecord.init), completions: completions.map(LessonCompletionRecord.init), blocks: blocks.map(StudyBlockRecord.init), goals: goals.map(WeeklyGoalRecord.init), rules: rules.map(RecurrenceRuleRecord.init), events: events.map(StudyEventRecord.init))
+        backup.voyage = try voyage()
+        backup.journeys = try voyageLogs()
+        backup.cancellations = cancellations.map(PlanCancellationRecord.init)
         backup.focusSessions = try focusSessions().map(FocusSessionRecord.init)
         backup.focusDetails = try focusDetails().map(FocusDetailRecord.init)
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601; encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -260,7 +266,7 @@ extension StudyStore {
         guard data.count <= 20_000_000 else { throw StudyError.invalid("백업 파일은 20MB 이하만 가져올 수 있습니다.") }
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
         let b = try decoder.decode(StudyBackup.self, from: data)
-        guard [1, 2, 3].contains(b.formatVersion) else { throw StudyError.invalid("지원하지 않는 백업 버전입니다.") }
+        guard [1, 2, 3, 4].contains(b.formatVersion) else { throw StudyError.invalid("지원하지 않는 백업 버전입니다.") }
         func require(_ ok: Bool) throws { if !ok { throw StudyError.invalid("백업 데이터가 손상되었거나 서로 일치하지 않습니다.") } }
         func unique<T: Hashable>(_ values: [T]) -> Bool { Set(values).count == values.count }
         try require(b.courses.count + b.blocks.count + b.completions.count + b.goals.count + b.rules.count + b.events.count <= 100000)
@@ -294,10 +300,32 @@ extension StudyStore {
         try require(b.formatVersion<3 || b.focusDetails != nil)
         try require(unique(details.map(\.id)) && details.count<=focus.count && details.count+focus.count+b.courses.count+b.blocks.count+b.completions.count+b.goals.count+b.rules.count+b.events.count<=100000)
         for detail in details { try require(focus.contains {$0.id==detail.id} && !detail.subject.isEmpty && detail.subject.count<=32) }
+        if b.formatVersion >= 4 {
+            try require(b.voyage != nil && b.journeys != nil && b.cancellations != nil)
+            try b.voyage!.validate()
+            let logs=b.journeys!, cancelled=b.cancellations!
+            try require(abs(logs.reduce(0) {$0+$1.distanceKm}-b.voyage!.distanceKm)<0.02)
+            try require(unique(logs.map(\.id)) && Set(logs.map(\.id))==Set(focus.map(\.id)))
+            let focusByID=Dictionary(uniqueKeysWithValues:focus.map {($0.id,$0)})
+            for log in logs {
+                try require(Set(log.found.keys).isSubset(of:Set(b.voyage!.visited.keys)))
+                if let scenery=log.scenery {try require(scenery.allSatisfy {WorldGraph.landmarkTitles[$0.key] != nil && $0.value.timeIntervalSince1970.isFinite})}
+            }
+            if let active=focus.first(where:{$0.state != "finished"}),let log=logs.first(where:{$0.id==active.id}) {
+                try require(b.voyage!.canUse(JourneyVehicle(rawValue:active.vehicleRaw)!))
+                try require(log.arrival==b.voyage!.position && abs(log.processedElapsed-active.elapsed)<0.1)
+            }
+
+            for log in logs {try log.validate(session:focusByID[log.id]!)}
+            try require(unique(cancelled.map(\.id)) && cancelled.allSatisfy {r in b.blocks.contains {$0.id==r.id} && r.cancelledAt.timeIntervalSince1970.isFinite})
+        }
         return b
     }
     public func restoreJSON(_ data: Data) throws {
         let b = try Self.inspectBackup(data)
+        let worldBefore = try worldRecord().map { ($0,$0.payload) }
+        let journeysBefore = try travelRecords().map { ($0,$0.payload) }
+        let cancellationsBefore = cancellations.map { ($0,$0.cancelledAt) }
         let originals = try focusSessions().map { ($0, FocusSessionRecord($0)) }
         let originalDetails = try focusDetails().map { ($0,$0.subject) }
         do {
@@ -316,6 +344,14 @@ extension StudyStore {
             for record in incomingFocus {
                 if let old = currentFocus.first(where: { $0.id == record.id }) { record.apply(to: old) }
                 else { context.insert(record.model()) }
+            }
+            if let state=b.voyage,b.formatVersion>=4 {try replaceVoyage(state:state,logs:b.journeys ?? [])}
+            else {try installLegacyVoyage()}
+            let cancelled=b.formatVersion>=4 ? (b.cancellations ?? []) : [], cancelledIDs=Set(cancelled.map(\.id))
+            for old in cancellations where !cancelledIDs.contains(old.id) {context.delete(old)}
+            for record in cancelled {
+                if let old=cancellations.first(where:{$0.id==record.id}) {old.cancelledAt=record.cancelledAt}
+                else {context.insert(PlanCancellation(id:record.id,cancelledAt:record.cancelledAt))}
             }
             let coursesByID = Dictionary(uniqueKeysWithValues: courses.map { ($0.id, $0) })
             let incomingcourses = Set(b.courses.map(\.id))
@@ -421,6 +457,9 @@ extension StudyStore {
             }
         }
         } catch {
+            if let (record,payload)=worldBefore {record.payload=payload}
+            for (record,payload) in journeysBefore {record.payload=payload}
+            for (record,date) in cancellationsBefore {record.cancelledAt=date}
             for (model, record) in originals { record.apply(to: model, recoverRunning: false) }
             for (model,subject) in originalDetails { model.subject=subject }
             throw error

@@ -14,14 +14,17 @@ import AppKit
       let original = keys.map { ($0, UserDefaults.standard.object(forKey: $0)) }
       if focus.session != nil { focus.finish() }
       // Only called with an explicitly isolated verification store, never ordinary user data.
-      if !focus.world.seaUnlocked {
-        let s = try! focus.store.startFocus(
-          block: nil, vehicle: .express, route: .countryside, camera: .follow, light: .day)
-        var c = FocusClock(running: true, uptime: 0, wall: s.startedAt)
-        c.sample(uptime: 1320, wall: s.startedAt.addingTimeInterval(1320))
-        try! focus.store.checkpointFocus(s, clock: c, state: "finished")
-        focus.reload()
-      }
+      var fixture=try! focus.store.voyage()
+      fixture.position = .init(node:"harbor")
+      fixture.vehicle = .express
+      fixture.stopRemaining=45
+      try! focus.store.transaction {try focus.store.replaceVoyage(state:fixture,logs:focus.store.voyageLogs())}
+      focus.reload()
+      focus.configure(vehicle:.yacht,camera:.deck)
+      let idleTransferUsesBoatRoute=focus.canStart && !focus.sceneSample.route.isRail
+      focus.start()
+      let idleTransferStarts=focus.session != nil && focus.session?.vehicle == .yacht
+      focus.finish()
       if focus.store.blocks.isEmpty {
         var d = BlockDraft()
         d.title = "집중과 학습 완료 분리 검증"
@@ -33,7 +36,7 @@ import AppKit
       let beforeBlocks = focus.store.blocks.map { (id: $0.id, status: focus.store.status($0)) }
       focus.start(block: focus.store.blocks.first)
       let id = focus.session!.id
-      var report: [String: Any] = ["sessionID": id.uuidString]
+      var report: [String: Any] = ["sessionID": id.uuidString,"idleTransferUsesBoatRoute":idleTransferUsesBoatRoute,"idleTransferStarts":idleTransferStarts]
       var paused = 0.0
       var hiddenFrames = 0
       var hiddenElapsed = 0.0

@@ -1,74 +1,92 @@
-# 2D Journey 검증 · 2026-12-06
+# Journey & Design Refinement 검증 · 2026-12-07
 
-검토 브랜치: `codex/journey-expansion`. 원격 main `c30b16c`와 기존 로컬 1.1.1 작업을 확인한 뒤 이어서 구현했다. 기존 Release·태그·다운로드 ZIP은 이번 변경에서 수정하지 않았다.
+기존 `codex/journey-expansion` / PR #1 / HEAD `0ba44a2`의 구현을 보존하고 이어서 개선했다. 원격 main은 `c30b16c`로 확인했다. 기존 Release·태그·Downloads ZIP, 앱 ID·버전·저장 경로는 변경하지 않는다. 이전 12월 6일 QA 파일은 기존 `QA`/`Previews`에 남겨 두고 이번 결과는 `Refinement`에 분리했다.
 
-## 빌드와 실행
+## 빌드
 
-- Xcode 27.2 / macOS 26.6.2 / Apple Silicon에서 Debug·Release 빌드 성공.
-- macOS 14.0 배포 대상, `arm64 x86_64` Universal 바이너리 확인.
-- 최종 `build/Journey/Review/StudyBlocks.app` 실행: 시작 오류 없음, 격리된 저장소의 강좌 4개·학습 블록 10개 읽기 성공. [실행 보고](QA/release-launch.json)는 창 메타데이터이며 실제 화면 캡처를 의미하지 않는다.
-- `codesign --verify --deep --strict` 통과. 로컬 서명이며 Developer ID 공증은 수행하지 않았다.
-- 검토용 ZIP 압축 무결성 검사 통과. 버전 메타데이터는 기존 로컬 1.1.1을 유지했다. 새 정식 버전이나 Release는 게시하지 않았다.
+Xcode 27.2, macOS 26.6.2 Apple Silicon에서 Debug와 Release 빌드 성공. 배포 대상 macOS 14, Release 바이너리 `x86_64 arm64` 확인. `codesign --verify --deep --strict`와 ZIP 무결성 검사 통과. Developer ID 공증은 하지 않은 로컬 서명 앱이다.
 
-검토용 산출물: `build/Journey/StudyBlocks-Journey-Review.zip` (약 22MB).
-SHA-256: `347310adc8ec84c151c0dee5212b71de72408ea57baf112141864c8dd5efb61e`.
+검토용 앱: `build/Journey/Refinement/Review/StudyBlocks.app`
+검토용 ZIP: `build/Journey/Refinement/StudyBlocks-Journey-Refinement.zip`
+SHA-256: 2a13f02dc06f6f3f344b30c54a22d666aa9e7d5efdb164f4f6bb861fd9d628ed
+
+[Release 실행 보고](Refinement/QA/release-launch.json): 시작 오류 없음, 기존 강좌 12/30강과 다음 13강 로드. 이 보고의 `rendered`/창 메타데이터는 화면 캡처나 FPS 측정이 아니다.
 
 ## 자동 테스트
 
-**41개 통과, 실패 0개**: 기존 학습 로직 17개, 집중 세션 12개, 세계·과목·성취 12개. [전체 결과](QA/test-results.log).
+**58개 통과, 실패 0개**: 기존 학습 17, 집중 12, 기존 세계/호환성 12, 새 계획·그래프·마이그레이션 17. [전체 XCTest 결과](Refinement/QA/tests.log).
 
-- 강의 완료→다음 강의, 마지막 강의→완강, 완료 취소, 일반 블록, 이월, 주간 학습량.
-- 단조 시계·일시정지·재개·시각 보정·한국 날짜 경계·재실행 오프라인 시간 제외.
-- 세션과 블록 완료의 독립성, 중복 실행 차단, 저장 실패 롤백, 종료 중복 방지.
-- 실제 V1·V2 디스크 저장소→V3 마이그레이션에서 학습·집중 데이터 보존.
-- JSON 1/2/3 호환, 과목·세션·발견 시각 복원, 잘못된 백업 거부, 복원 실패 롤백.
-- 세션·과목 간 위치 누적, 22분 철도 경계에서 항구 개방, 이후 해상 이동, 실시간 중복 합산 방지.
-- 장소 도착의 세션 귀속·시계 순서 변경·백업 후 보존, 발견 시각의 중복 방지.
-- 과거 5일 연속 여행 성취 보존, 실제 집중 시간이 없는 탈것 선택을 이용 성취에서 제외.
-
-기존 `Tools/test.sh`로 39개까지 통과한 뒤 최종 검사를 추가했다. 이 Mac에서는 SwiftPM 기본 Swift Build 엔진의 일부 후처리 프로세스가 Desktop 작업 디렉터리 접근에서 대기했다. 최종 코드는 native 엔진으로 컴파일·링크한 동일 XCTest 번들을 직접 실행했다. 테스트를 생략하거나 소스를 바꿔 통과시키지 않았다.
+- 강의 완료→다음 강의, 마지막 강의→완강, 완료 취소, 일반 블록, 이월, 주간 학습량을 보존한다.
+- 수 주 전/이후 날짜 이동, ID/원래 날짜/순서 유지, 이동 실패 롤백, 계획 취소/복원, 동일 강의 복원 충돌을 검사한다.
+- 취소한 과제의 이월/주간 예정량 제외, 반복 한 발생분만 취소, 규칙 보존, 오래된 자동 제안으로 되살아나지 않음을 검사한다.
+- 연결 그래프의 고유 ID·전체 연결성·항구 환승, 기차별 거리 차이, 철도→항로→철도와 세션 이동 구간의 일치를 검사한다.
+- 처음 출발한 곳을 방문으로 남기고 기본 경로가 불필요하게 바로 되돌아가지 않음을 검사한다.
+- 철도와 해상을 각각 200시간까지 5분씩 누적한다. 8시간 경계·유한 거리·다양한 환경·방문/풍경·이동 조각 수·교통수단 제약을 확인한다. 실제 200시간 동안 앱을 켜 둔 검사는 아니다.
+- 체크포인트 중복 반영 방지, 집중/세계/이동 기록의 저장 실패 롤백, format 4 백업/복원과 취소 상태를 검사한다.
+- 실제 V1/V2/V3 디스크 저장소를 현재 V4로 열어 기존 학습·집중·과목을 보존한다. V3의 옛 10개 발견 기록은 남고 새 지역은 미방문이다.
 
 ```sh
-swift test --build-system native --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
-# 이 환경에서 후처리가 대기해 아래 번들을 /private/tmp 작업 디렉터리에서 직접 실행
-study_repo="$PWD"
-(cd /private/tmp && xcrun xctest "$study_repo/.build/arm64-apple-macosx/debug/StudyBlocksPackageTests.xctest")
+CLANG_MODULE_CACHE_PATH="$PWD/.build/ModuleCache" \
+SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/ModuleCache" \
+swift test --build-system native --disable-sandbox \
+  --cache-path .build/cache --config-path .build/config --security-path .build/security
 ```
 
-최신 native 빌드의 `PersistenceProbe`도 별도 프로세스로 쓰기·읽기를 실행해 `WRITE_OK`, `READ_OK`를 확인했다. 강좌 1개, 완료 2강, 다음 3강, 블록 2개, 주간 10/20이 일치했다.
+이 환경에서는 이전 작업에서 Desktop 경로의 Swift Build 후처리 대기를 확인했으므로 native 엔진을 사용했다. 이번에는 `swift test` 명령 자체가 정상 종료했다. native 엔진의 폐기 예정 경고와 격리 환경의 CoreData 알림 등록 경고는 로그에 보존했다.
 
-## 네이티브 세션 검사
+## 저장소 재실행과 백업
 
-Debug 전용 검사와 실제 프로세스 재실행을 격리된 `/private/tmp/StudyBlocks/build/Journey` 저장소에서 수행했다. 기존 사용자 저장소와 실행 중인 기존 앱은 변경하지 않았다.
+검증 저장소는 `/private/tmp/StudyBlocks/build/Journey/Refinement` 아래에 두었다. 일반 사용자의 저장소에는 테스트 데이터를 넣지 않았다.
 
-- [세션 검사](QA/native-smoke-locked.json): 시작·일시정지·재개·저장 실패→일시정지·저장 재시도·기차→배 변경·시점 변경·미니 창·숨김 중 시간 유지·한 번만 종료·과목 저장·블록 상태 유지 확인.
-- [종료 전 기록](QA/recovery-write.json)과 [재실행 기록](QA/recovery-read.json): 저장된 8.535초와 UUID가 동일하며 일시정지로 복구. 꺼져 있던 시간 제외. 잠자기 알림을 주입했을 때 일시정지되는 것도 확인.
-- 실제 시스템 잠자기·재부팅을 수행한 것은 아니다.
+- [학습 쓰기/별도 프로세스 읽기](Refinement/QA/study-persistence.log): 강좌 1개, 완료 2강, 다음 3강, 완료 블록 2개, 주간 10/20 유지.
+- [8시간 별도 프로세스 읽기/JSON 복원](Refinement/QA/long-persistence.log): 실제 저장소에 96회 체크포인트로 기록한 28,800초, 위치·방문·풍경·가상 거리·이동 조각·수학 과목·취소한 강의 계획·강좌 12/30강 유지. 같은 format 4로 복원한 뒤 다시 내보내 일치 확인. 기존 JSON 날짜 정밀도는 초 단위다.
+- [종료 직전](Refinement/QA/recovery-write.json)과 [새 앱 프로세스](Refinement/QA/recovery-read.json)의 UUID와 8.490134583초가 같다. 재실행 후 일시정지, 오프라인 시간 제외, 잠자기 알림 주입 시 일시정지 확인.
+- 실제 시스템 잠자기·Mac 재부팅을 수행한 것은 아니다.
 
-## 렌더링과 가독성
+## 실제 네이티브 조작
 
-- 8종 × 4시점 = **32개 SpriteKit 오프스크린 렌더**, 추가 야간·항구·호수·산악 장면 4개. [렌더 보고](QA/render-report.json).
-- 기차·요트의 서로 다른 시각 12초/42초는 이미지가 달라지고, 움직임 줄이기에서는 이미지가 같음을 확인. [결과](QA/motion-report.json). 실제 디스플레이 재생률 검사는 아니다.
-- 오늘·강좌·계획·기록의 라이트·다크 및 800/840pt 작은 창 등 SwiftUI 레이아웃 10개 렌더. 지도·여행 일지의 라이트·다크 레이아웃 4개 추가 확인.
-- 작은 창의 인강 제목과 완료/전체·남은 강의·다음 강의, 연결형 주간 날짜, 카드 배경 대비 확인.
-- [미리보기 폴더](Previews)에는 SpriteKit 장면과 SwiftUI 컴포넌트 렌더를 담았다. 실제 전체 데스크톱 스크린샷과 구분한다.
+처음 잠금 해제된 동안 CUA로 검증용 앱을 직접 조작했다.
 
-| 탈것 구분 | 시점 비교 |
+- 미적분 21강을 12월 7일에서 11월 23일로 이동. 계획 화면에서 2주 전 날짜를 선택해 확인했다.
+- 과거 계획 카드 메뉴의 **오늘로 이동**으로 즉시 이동, ⌘Z로 11월 23일 복귀. 완료 20/26강·남은 6강·다음 21강은 유지됐다.
+- 해당 계획 취소 후 할 일에서 제외, 기록의 취소 목록에서 복원. 학습 완료 기록은 생기지 않았다.
+- 수학 자유 집중 시작→일시정지→시점 변경→재개→미니 창→44초에 종료. 같은 세션/시간을 유지하고 학습 완료를 바꾸지 않았다. 페리 외부·갑판·미니 화면을 실제로 확인했다.
+- 일시정지 상태의 시점 변경이 화면에 즉시 그려지지 않는 문제를 발견해 정지 화면을 짧게 다시 그리도록 수정했다.
+
+최종 시점 갱신 수정 이후에는 Mac이 다시 자동 잠금되어 재생 재검증을 마치지 못했다. [잠금 상태 자동 검사](Refinement/QA/native-smoke-locked.json)의 `animatedBeforePause:false`, `cameraTransitionApplied:false`를 성공으로 바꾸지 않았다. 항구에서 새 요트 세션 시작과 항로 선택, 시간/저장 실패 복구/미니 세션/숨김 시간/완료 독립성 검사는 통과했으나 잠금 상태의 1회 프레임은 활성 재생 성능의 증거가 아니다. 편집 시트의 최종 실기 조작과 다크 모드 실제 창 재생도 재확인 대상이다.
+
+## 디자인과 장면 비교
+
+학습 화면은 같은 1180×800 기준, 작은 창은 800/840×600 기준으로 SwiftUI 렌더를 비교했다. [변경 전](Refinement/Before), [변경 후](Refinement/After). 오늘·강좌·계획·기록의 라이트/다크, 좁은 창, 지도/일지 20개 최종 레이아웃을 확인했다. 여행 일지는 새 세계 테스트 기록을 사용하므로 이전의 빈 일지와 데이터까지 동일한 비교는 아니다. 이 파일들은 오프스크린 SwiftUI 렌더이며 전체 데스크톱 캡처가 아니다.
+
+| 오늘 · 변경 전 | 오늘 · 변경 후 |
 | --- | --- |
-| ![탈것 8종](Previews/vehicle-overview.png) | ![내부·외부·전방·갑판](Previews/camera-overview.png) |
+| ![이전 오늘](Refinement/Before/today-light.png) | ![개선 오늘](Refinement/After/today-light.png) |
 
-| 학습 라이트 | 학습 다크 |
+| 좁은 계획 | 좁은 기록 · 다크 |
 | --- | --- |
-| ![오늘](Previews/today-light.png) | ![오늘 다크](Previews/today-dark.png) |
+| ![주간 계획](Refinement/After/plan-compact.png) | ![기록](Refinement/After/history-dark-compact.png) |
 
-| 주간 계획 | 연결 지도 |
+| 이전 지도 | 연결된 세계 지도 |
 | --- | --- |
-| ![계획](Previews/plan-light.png) | ![세계 지도](Previews/journey-map-light.png) |
+| ![10개 지점](Refinement/Before/journey-map-light.png) | ![33개 장소](Refinement/After/journey-map-light.png) |
 
-## 남은 확인과 한계
+기존 8종×4시점 32개, 추가 특수 장면 4개, 새 세계 위치/사건 10개×큰/미니 20개를 SpriteKit으로 렌더했다. 철도·해상 각각 0/15/30/60/120/240/480분의 동일 세계 연속 이동도 14개 렌더했다. [차량 렌더 보고](Refinement/QA/render-report.json), [세계 사건](Refinement/QA/world-render-report.json), [8시간 연속 위치](Refinement/QA/sequence-report.json).
 
-- Mac이 잠겨 있어 CUA의 실제 창 캡처와 연속 애니메이션 확인을 완료하지 못했다. 잠금 상태의 프레임 콜백은 0~1회였으며, 이를 정상 재생 또는 숨김 최적화의 성능 증거로 사용하지 않는다. 원본 검사 보고의 `animatedBeforePause: false`를 그대로 보존했다.
-- 잠금 해제 후 실제 큰 창·미니 창에서 재생/전환/가림/최소화, 마우스·키보드 조작을 다시 확인해야 한다.
-- 실제 잠자기·재부팅, 장시간 활성 렌더링, 배터리·발열, Intel 및 macOS 14 실기기 검증은 남아 있다. 요청 프레임률 30/15를 실제 FPS 측정치로 제시하지 않는다.
-- 지도는 10개 지점이며, 원화 레이어는 반복된다. 무한 지형·고유 장면을 계속 생성하는 구조는 아니다. 선박 갑판은 소형/대형 두 계열을 공유한다. 차량별 추가 실내 원화와 더 긴 노선은 후속 확장 대상이다.
-- 구버전 앱은 새 스키마/JSON 3을 읽는 용도로 지원하지 않는다. 호환성 범위는 [JOURNEY.md](../../JOURNEY.md)에 명시했다.
+장면 검수에서 석교가 지면에 가리는 문제와 근거리 식생의 잘린 경계/중경 반복 이음새를 발견해 수정한 뒤 다시 렌더했다. [애니메이션 상태 검사](Refinement/QA/motion-report.json): 증기기관차/요트의 12초·42초 픽셀 차이, 움직임 줄이기의 고정 픽셀 확인. 실제 FPS 측정은 아니다.
+
+| 들판의 석교 | 섬 사이 범선 갑판 |
+| --- | --- |
+| ![석교](Refinement/Renders/world-meadow-bridge.png) | ![갑판](Refinement/Renders/world-islands-deck.png) |
+
+| 해안 전방 | 고원 원경 |
+| --- | --- |
+| ![전방](Refinement/Renders/world-coast-forward.png) | ![고원](Refinement/Renders/world-alpine-wide.png) |
+
+## 성능과 남은 제한
+
+- 숨김/가림/최소화에서 SKView를 멈추고, 미니(폭 600pt 미만) 또는 절전에서는 15fps, 기본은 30fps를 요청한다. 실제 프레임률 보장은 아니다. 세션 시계는 별도다.
+- 5초 체크포인트는 전체 학습 테이블 재조회 대신 현재 세션/세계/이동 payload만 갱신한다. 지나간 렌더 노드는 정리하고 전환 스냅샷은 페이드/숨김 후 해제한다. 화면에 필요한 배경과 레이어를 사용한다.
+- 장시간 활성 렌더링의 CPU/GPU·메모리 증가·배터리·발열은 이번 잠금 환경에서 충분히 측정하지 못했다. 수백 시간 시뮬레이션을 장시간 실기 성능 검증으로 제시하지 않는다. Intel/macOS 14 실기기도 미검증이다.
+- 33개 장소와 22개 원화는 유한하다. 미시 환경의 색/배치/랜드마크 조합은 달라지지만 장기간에는 그림이 반복된다. 실제 자유 카메라·새 지형 자동 생성은 없다. 소형/대형 선박의 실내·갑판 계열은 공유한다.
+- V4/format 4를 구버전 앱이 읽는 다운그레이드는 지원하지 않는다. 기존 JSON 백업을 보관해야 한다.
