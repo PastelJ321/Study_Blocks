@@ -1,0 +1,101 @@
+{
+  "removed": [
+    {
+      "path": "build/StudyBlocks.app",
+      "bytes": 10639721,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/StudyBlocks-macOS.zip",
+      "bytes": 2266431,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/StudyBlocks-Journey-Review.zip",
+      "bytes": 23055967,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/RefinementRelease/Build/Products/Release/StudyBlocks.app",
+      "bytes": 54230937,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/RefinementDerivedData/Build/Products/Debug/StudyBlocks.app",
+      "bytes": 51210227,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/ReleaseDerivedData/Build/Products/Release/StudyBlocks.app",
+      "bytes": 33635193,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/Refinement/StudyBlocks-Journey-Refinement.zip",
+      "bytes": 42052617,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/Refinement/Review/StudyBlocks.app",
+      "bytes": 54230937,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/Review/StudyBlocks.app",
+      "bytes": 33635193,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/DerivedData/Build/Products/Debug/StudyBlocks.app",
+      "bytes": 42227839,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/UIRefinement/DerivedData/Build/Products/Debug/StudyBlocks.app",
+      "bytes": 17197167,
+      "reason": "superseded regenerable build product"
+    },
+    {
+      "path": "build/Journey/RefinementRelease",
+      "bytes": 315310016,
+      "reason": "superseded DerivedData; no user stores"
+    },
+    {
+      "path": "build/Journey/RefinementDerivedData",
+      "bytes": 195319506,
+      "reason": "superseded DerivedData; no user stores"
+    },
+    {
+      "path": "build/Journey/ReleaseDerivedData",
+      "bytes": 282298570,
+      "reason": "superseded DerivedData; no user stores"
+    },
+    {
+      "path": "build/Journey/DerivedData",
+      "bytes": 317295760,
+      "reason": "superseded DerivedData; no user stores"
+    },
+    {
+      "path": "build/UIRefinement/DerivedData",
+      "bytes": 258209070,
+      "reason": "superseded DerivedData; no user stores"
+    }
+  ],
+  "retained": [
+    {
+      "path": "build/DerivedData/Build/Products/Release/StudyBlocks.app",
+      "reason": "historical tracked ZIP or standard internal build"
+    },
+    {
+      "path": "Downloads/StudyBlocks-macOS.zip",
+      "reason": "historical tracked ZIP or standard internal build"
+    }
+  ],
+  "storePolicy": "All .store / backup files and paths outside the repository preserved. No git clean or reset.",
+  "canonical": [
+    "dist/StudyBlocks.app",
+    "dist/StudyBlocks-macOS.zip",
+    "dist/build-info.json",
+    "dist/SHA256SUMS.txt"
+  ]
+}

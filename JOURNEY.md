@@ -1,3 +1,5 @@
+> 최신 개발판 실행 경로는 `dist/StudyBlocks.app`입니다. `./Tools/build.sh`로 빌드하며, [개편 검수 문서](Docs/Journey/Overhaul/README.md)를 함께 확인하세요. 아래의 과거 검토용 빌드 경로는 이력입니다.
+
 # Study Blocks · Journey 개발판
 
 기존 `codex/journey-expansion` 브랜치와 [PR #1](https://github.com/PastelJ321/Study_Blocks/pull/1)을 이어서 개선한다. main의 정식 Release·태그·기존 다운로드 파일은 변경하지 않는다. 번들 ID `com.pastelj.studyblocks`, 저장 경로, 표시 버전 1.1.1을 유지한다.

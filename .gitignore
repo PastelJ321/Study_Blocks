@@ -4,3 +4,6 @@ build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
+dist/
+__pycache__/
+*.pyc

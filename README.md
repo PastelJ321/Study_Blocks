@@ -3,7 +3,7 @@
 Study Blocks(공부 블록)는 **학습량과 진도**를 중심으로 공부를 관리하는 macOS 전용 학습 플래너입니다.
 SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 서버나 계정 연동 없이 모든 데이터를 사용자의 Mac에 로컬로 저장합니다.
 
-현재 브랜치는 **2D Journey 확장 개발판**입니다. 기존 1.1 정식 Release와 다운로드 ZIP은 그대로 두며, 여행 기능과 검토용 빌드의 설명은 [JOURNEY.md](JOURNEY.md)를 참고하세요.
+현재 브랜치는 **2D Journey 확장 개발판**입니다. 기존 1.1 정식 Release와 다운로드 ZIP은 그대로 두며, 여행 기능은 [JOURNEY.md](JOURNEY.md), 최신 UI·아트 개편 검수는 [Overhaul](Docs/Journey/Overhaul/README.md)을 참고하세요.
 
 ![오늘 화면 (라이트 모드)](Docs/Screenshots/today-light.png)
 
@@ -133,8 +133,12 @@ Apple Silicon(`arm64`)과 Intel(`x86_64`)을 모두 지원하는 Universal 바�
 ./Tools/build.sh
 ```
 빌드가 완료되면 다음 경로에 산출물이 생성됩니다.
-- 실행 앱: `build/StudyBlocks.app`
-- 배포 패키지: `build/StudyBlocks-macOS.zip` (및 `Downloads/StudyBlocks-macOS.zip`)
+- 실행 앱: `dist/StudyBlocks.app`
+- 배포 패키지: `dist/StudyBlocks-macOS.zip`
+- 소스·서명·아키텍처: `dist/build-info.json`
+- 무결성: `dist/SHA256SUMS.txt`
+
+빌드 실패 시 직전 `dist`는 보존됩니다. Downloads ZIP은 이전 정식 배포본이며 자동 갱신하지 않습니다. 내부 빌드는 `build/DerivedData`, 검증 파일은 `build/QA`에만 생성합니다. 개발판의 소스 커밋은 설정 → 앱 정보에서 확인할 수 있습니다.
 
 ### Xcode에서 열기
 `StudyBlocks.xcodeproj` 파일을 Xcode로 열고 `StudyBlocks` 스킴을 선택한 뒤 `Run(⌘R)`을 실행합니다.

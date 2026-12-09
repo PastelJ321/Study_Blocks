@@ -171,6 +171,7 @@ public struct WorldSceneSample: Equatable {
   public var landmark: String
   public var distance: Double
   public var moving: Bool = true
+  public var direction: Double = 1
   public var isRail: Bool
   public var route: JourneyRoute {
     isRail
@@ -200,7 +201,8 @@ public enum VoyageEngine {
     return .init(
       biome: biome, seed: stableSeed(edge.id) + micro, progress: Double(micro % 11) / 11,
       event: event?.kind, eventProgress: eventProgress, landmark: event?.name ?? "",
-      distance: state.distanceKm, isRail: edge.transport == .rail)
+      distance: state.distanceKm, direction: edge.id.hasSuffix("~") ? -1 : 1,
+      isRail: edge.transport == .rail)
   }
   public static func stableSeed(_ text: String) -> Int {
     text.utf8.reduce(0) { ($0 * 31 + Int($1)) % 1_000_003 }

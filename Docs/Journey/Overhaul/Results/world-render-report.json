@@ -1,0 +1,82 @@
+[
+  {
+    "biome" : "forest",
+    "edge" : "forest-lake",
+    "event" : "none",
+    "fraction" : 0.040000000000000001,
+    "scene" : "forest-start",
+    "vehicle" : "steam"
+  },
+  {
+    "biome" : "meadow",
+    "edge" : "forest-lake",
+    "event" : "bridge",
+    "fraction" : 0.42999999999999999,
+    "scene" : "meadow-bridge",
+    "vehicle" : "passenger"
+  },
+  {
+    "biome" : "lake",
+    "edge" : "forest-lake",
+    "event" : "none",
+    "fraction" : 0.90000000000000002,
+    "scene" : "lake-window",
+    "vehicle" : "express"
+  },
+  {
+    "biome" : "alpine",
+    "edge" : "lake-mountain",
+    "event" : "none",
+    "fraction" : 0.88,
+    "scene" : "alpine-wide",
+    "vehicle" : "steam"
+  },
+  {
+    "biome" : "forest",
+    "edge" : "lake-mountain",
+    "event" : "tunnel",
+    "fraction" : 0.42999999999999999,
+    "scene" : "alpine-tunnel",
+    "vehicle" : "steam"
+  },
+  {
+    "biome" : "coast",
+    "edge" : "harbor-cliffs",
+    "event" : "none",
+    "fraction" : 0.69999999999999996,
+    "scene" : "coast-forward",
+    "vehicle" : "bullet"
+  },
+  {
+    "biome" : "harbor",
+    "edge" : "port-lighthouse",
+    "event" : "none",
+    "fraction" : 0.050000000000000003,
+    "scene" : "harbor-approach",
+    "vehicle" : "ferry"
+  },
+  {
+    "biome" : "harbor",
+    "edge" : "port-lighthouse",
+    "event" : "lighthouse",
+    "fraction" : 0.42999999999999999,
+    "scene" : "islands-lighthouse",
+    "vehicle" : "yacht"
+  },
+  {
+    "biome" : "coast",
+    "edge" : "lighthouse-archipelago",
+    "event" : "none",
+    "fraction" : 0.69999999999999996,
+    "scene" : "islands-deck",
+    "vehicle" : "sailboat"
+  },
+  {
+    "biome" : "ocean",
+    "edge" : "ocean-farport",
+    "event" : "none",
+    "fraction" : 0.29999999999999999,
+    "scene" : "ocean-night",
+    "vehicle" : "liner"
+  }
+]

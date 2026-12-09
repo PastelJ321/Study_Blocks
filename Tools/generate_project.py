@@ -13,7 +13,17 @@ obj('assets',f'isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; 
 obj('buildassets',f'isa = PBXBuildFile; fileRef = {uid("assets")};')
 obj('app','isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "StudyBlocks.app"; sourceTree = BUILT_PRODUCTS_DIR;')
 obj('main',f'isa = PBXGroup; children = ({uid("sourcegroup")}, {uid("products")}); sourceTree = "<group>";')
-obj('sourcegroup','isa = PBXGroup; name = StudyBlocks; children = ('+', '.join(uid('ref'+p) for p in sources)+f', {uid("assets")}); sourceTree = "<group>";')
+def group(folder):
+ children=[]
+ for sub in sorted((root/folder).iterdir()):
+  if sub.is_dir() and sub.name!='Assets.xcassets' and any(p.startswith(str(sub.relative_to(root))+'/') for p in sources):
+   children.append(group(str(sub.relative_to(root))))
+ children += [uid('ref'+p) for p in sources if str(Path(p).parent)==folder]
+ if folder=='StudyBlocks':children.append(uid('assets'))
+ key='sourcegroup' if folder=='StudyBlocks' else 'group'+folder
+ obj(key,'isa = PBXGroup; name = "'+Path(folder).name+'"; children = ('+', '.join(children)+'); sourceTree = "<group>";')
+ return uid(key)
+group('StudyBlocks')
 obj('products',f'isa = PBXGroup; name = Products; children = ({uid("app")}); sourceTree = "<group>";')
 obj('sources','isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ('+', '.join(uid('build'+p) for p in sources)+'); runOnlyForDeploymentPostprocessing = 0;')
 obj('resources',f'isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({uid("buildassets")}); runOnlyForDeploymentPostprocessing = 0;')

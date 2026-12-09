@@ -1,464 +1,237 @@
 import SwiftUI
 
 struct PlanView: View {
-    @Bindable var app: AppState
-    let store: StudyStore
-    @State private var showGoal = false
-    @State private var editGoal: WeeklyGoal?
-    @State private var showRule = false
-    @State private var editRule: RecurrenceRule?
-    @State private var showSuggestions = false
-    @State private var proposals: [PlanSuggestion] = []
-    @Environment(\.isSnapshotCapture) private var isSnapshotCapture
-
-    var body: some View {
-        let week = StudyDate.week(app.selectedDay)
-        let goals = store.goals.filter { $0.week == week }
-        let dayList = store.dayBlocks(app.selectedDay)
-        let dayDone = dayList.filter { store.status($0) == .done }.count
-
-        IndexScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    PageHeader(
-                        eyebrow: "\(StudyDate.label(week, format: "yyyy년 M월 d일")) – \(StudyDate.label(StudyDate.adding(week, days: 6), format: "M월 d일"))",
-                        title: "주간 계획과 목표"
-                    )
-                    HStack(spacing: 6) {
-                        Button {
-                            app.selectedDay = StudyDate.adding(app.selectedDay, days: -7)
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .frame(width: 20, height: 20)
-                        }
-                        .buttonStyle(.plain)
-                        .help("이전 주")
-
-                        Button {
-                            app.selectedDay = StudyDate.key()
-                        } label: {
-                            Text("이번 주")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(Color.graphite)
-                                .padding(.horizontal, 6)
-                        }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            app.selectedDay = StudyDate.adding(app.selectedDay, days: 7)
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .frame(width: 20, height: 20)
-                        }
-                        .buttonStyle(.plain)
-                        .help("다음 주")
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.compactRadius))
-                    .overlay(RoundedRectangle(cornerRadius: IndexTokens.compactRadius).stroke(Color.cardBorder, lineWidth: 1))
-                }
-
-                // One connected weekly calendar, with full-cell selection and drop targets.
-                HStack(spacing: 0) {
-                    ForEach(0..<7, id: \.self) { offset in
-                        let day = StudyDate.adding(week, days: offset)
-                        let list = store.dayBlocks(day)
-                        let doneCount = list.filter { store.status($0) == .done }.count
-                        let isSelected = app.selectedDay == day
-                        let isToday = day == StudyDate.key()
-
-                        Button {
-                            app.selectedDay = day
-                        } label: {
-                            VStack(spacing: 12) {
-                                HStack(spacing: 4) {
-                                    Text(StudyDate.label(day, format: "E"))
-                                        .font(.system(size: 13, weight: isSelected || isToday ? .semibold : .regular))
-                                    if isToday {
-                                        Circle().fill(Color.studyAccent).frame(width: 4, height: 4)
-                                    }
-                                }
-                                .foregroundStyle(isToday ? Color.studyAccent : .secondary)
-
-                                Text(StudyDate.label(day, format: "d"))
-                                    .font(.system(size: 25, weight: .medium).monospacedDigit())
-                                    .foregroundStyle(isSelected ? Color.card : Color.graphite)
-                                    .frame(width: 42, height: 42)
-                                    .background(isSelected ? Color.graphite : .clear, in: Circle())
-                                    .overlay(Circle().stroke(isToday ? Color.studyAccent : .clear, lineWidth: 1.5))
-
-                                HStack(spacing: 3) {
-                                    if !list.isEmpty && doneCount == list.count {
-                                        Image(systemName: "checkmark").font(.system(size: 9, weight: .bold))
-                                    }
-                                    Text(list.isEmpty ? "—" : "\(doneCount)/\(list.count)")
-                                        .font(.system(size: 12, weight: .medium).monospacedDigit())
-                                }
-                                .foregroundStyle(!list.isEmpty && doneCount == list.count ? Color.studyAccent : .secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(StudyDate.label(day))\(isToday ? ", 오늘" : ""), \(doneCount)/\(list.count)개 완료")
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        .overlay(alignment: .trailing) {
-                            if offset < 6 {
-                                Rectangle().fill(Color.cardBorder).frame(width: 1,height:24).offset(y:33)
-                            }
-                        }
-                        .modifier(DayDropModifier(enabled: !isSnapshotCapture) { sourceID in
-                            if let b = store.blocks.first(where: { $0.id == sourceID }) {
-                                app.move(b, to: day)
-                            }
-                        })
-                    }
-                }
-                .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: IndexTokens.cardRadius).stroke(Color.cardBorder, lineWidth: 1))
-
-                // Weekly Workload Goals Section
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("주간 학습량 목표")
-                                .font(.headline)
-                                .foregroundStyle(Color.graphite)
-                            Text("이번 주에 완료한 학습량과 남은 목표 분량을 확인합니다.")
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            proposals = store.suggestions(week: week)
-                            showSuggestions = true
-                        } label: {
-                            Text("계획 제안")
-                                .font(.system(size: 13, weight: .medium))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .foregroundStyle(Color.graphite)
-                                .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 6))
-                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cardBorderStrong, lineWidth: 0.75))
-                        }
-                        .buttonStyle(.plain)
-                        Button {
-                            showGoal = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 10, weight: .semibold))
-                                Text("목표 추가")
-                                    .font(.system(size: 13, weight: .semibold))
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .foregroundStyle(.white)
-                            .background(Color.studyAccent, in: RoundedRectangle(cornerRadius: 6))
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    if goals.isEmpty {
-                        HStack(spacing: 10) {
-                            Image(systemName: "flag")
-                                .foregroundStyle(.secondary)
-                            Text("이번 주에 끝낼 강의 수나 문제 풀이 분량 목표를 정해 보세요.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                        }
-                        .padding(.vertical, 10)
-                    } else {
-                        VStack(spacing: 10) {
-                            ForEach(goals) { goal in
-                                let achieved = store.achieved(goal)
-                                let planned = store.plannedPending(goal)
-                                let remaining = max(0, goal.target - achieved)
-                                let isMet = achieved >= goal.target
-
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack(spacing: 10) {
-                                        SubjectTag(subject: goal.subject)
-                                        Text(store.course(goal.courseID)?.title ?? goal.kind.label)
-                                            .font(.system(size: 15, weight: .semibold))
-                                            .foregroundStyle(Color.graphite)
-                                            .lineLimit(2)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                        if store.course(goal.courseID) != nil {
-                                            Text("인강")
-                                                .font(.system(size: 12))
-                                                .foregroundStyle(.secondary)
-                                        }
-                                        Spacer()
-
-                                        if isSnapshotCapture {
-                                            Image(systemName: "ellipsis")
-                                                .font(.system(size: 12))
-                                                .foregroundStyle(.secondary)
-                                                .frame(width: 20, height: 20)
-                                        } else {
-                                            Menu {
-                                                Button("목표 수정") { editGoal = goal }
-                                                Button("삭제", role: .destructive) { app.perform { try store.deleteGoal(goal) } }
-                                            } label: {
-                                                Image(systemName: "ellipsis")
-                                                    .frame(width: 20, height: 20)
-                                            }
-                                            .menuStyle(.borderlessButton)
-                                            .fixedSize()
-                                        }
-                                    }
-
-                                    HStack(spacing: 10) {
-                                        Text("완료 \(achieved) / \(goal.target)\(goal.unit)")
-                                            .font(.callout.weight(.semibold).monospacedDigit())
-                                            .foregroundStyle(isMet ? Color.studyAccent : Color.graphite)
-
-                                        if planned > 0 {
-                                            Text("계획됨 \(planned)\(goal.unit)")
-                                                .font(.system(size: 12.5).monospacedDigit())
-                                                .padding(.horizontal, 6)
-                                                .padding(.vertical, 2)
-                                                .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 4))
-                                                .foregroundStyle(.secondary)
-                                        }
-
-                                        if isMet {
-                                            Text(achieved > goal.target ? "초과 달성 +\(achieved - goal.target)\(goal.unit)" : "목표 달성")
-                                                .font(.system(size: 12.5).weight(.semibold).monospacedDigit())
-                                                .foregroundStyle(Color.studyAccent)
-                                        } else {
-                                            Text("남은 \(remaining)\(goal.unit)")
-                                                .font(.system(size: 12.5).weight(.semibold).monospacedDigit())
-                                                .foregroundStyle(Color.studyAccent)
-                                        }
-                                    }
-
-                                    IndexProgressBar(
-                                        value: Double(min(goal.target, achieved)),
-                                        total: Double(max(1, goal.target)),
-                                        tint: isMet ? .studyAccent : Color.subject(goal.subject),
-                                        height: 6
-                                    )
-                                }
-                                .padding(12)
-                                .background(Color.surfaceSubtle.opacity(0.6), in: RoundedRectangle(cornerRadius: IndexTokens.compactRadius))
-                            }
-                        }
-                    }
-                }
-                .padding(18)
-                .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: IndexTokens.cardRadius).stroke(Color.cardBorder, lineWidth: 1))
-
-                // Selected Day Blocks Section
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        SectionLabel(
-                            title: "\(StudyDate.label(app.selectedDay)) 학습 배치",
-                            count: dayList.count,
-                            trailing: dayList.isEmpty ? nil : "완료 \(dayDone) · 남은 \(dayList.count - dayDone)"
-                        )
-                        Button {
-                            app.showNewBlock = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 10, weight: .semibold))
-                                Text("상세 추가")
-                                    .font(.system(size: 13, weight: .medium))
-                            }
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .foregroundStyle(Color.graphite)
-                            .background(Color.card, in: RoundedRectangle(cornerRadius: 5))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.cardBorder, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    if !isSnapshotCapture {
-                        QuickAddBar(app: app, store: store, day: app.selectedDay)
-                    }
-
-                    if dayList.isEmpty {
-                        Text("이 날짜에 배치된 학습이 없습니다. 위 빠른 추가 바에서 학습을 배치하거나 다른 날짜의 카드를 드래그해 놓을 수 있습니다.")
-                            .foregroundStyle(.secondary)
-                            .font(.callout)
-                            .padding(.vertical, 16)
-                    } else {
-                        ForEach(dayList) { b in
-                            BlockCard(app: app, store: store, block: b)
-                        }
-                    }
-                }
-
-                Divider()
-
-                // Recurring Review Rules Section
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("반복 복습 규칙")
-                                .font(.headline)
-                                .foregroundStyle(Color.graphite)
-                            Text("지정한 요일이나 간격마다 해당 날짜를 열 때 복습 블록을 자동으로 준비합니다.")
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            showRule = true
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 10, weight: .semibold))
-                                Text("반복 추가")
-                                    .font(.system(size: 13, weight: .medium))
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .foregroundStyle(Color.graphite)
-                            .background(Color.card, in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.cardBorder, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    if store.rules.isEmpty {
-                        Text("등록된 반복 복습 규칙이 없습니다.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .padding(.vertical, 8)
-                    } else {
-                        ForEach(store.rules) { r in
-                            HStack(spacing: 10) {
-                                Image(systemName: "repeat")
-                                    .font(.system(size: 12.5))
-                                    .foregroundStyle(r.enabled ? Color.studyAccent : .secondary)
-                                SubjectTag(subject: r.subject)
-                                Text(r.title)
-                                    .font(.callout.weight(.medium))
-                                    .foregroundStyle(r.enabled ? Color.graphite : .secondary)
-                                Spacer()
-                                Text(
-                                    r.enabled
-                                    ? (r.interval > 0 ? "\(r.interval)일마다" : r.weekdays.sorted().map { ["", "일", "월", "화", "수", "목", "금", "토"][$0] }.joined(separator: "·"))
-                                    : "중단됨"
-                                )
-                                .font(.system(size: 12.5).monospacedDigit())
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color.surfaceSubtle, in: RoundedRectangle(cornerRadius: 4))
-                                .foregroundStyle(.secondary)
-
-                                Button {
-                                    editRule = r
-                                } label: {
-                                    Text("수정")
-                                        .font(.system(size: 12.5).weight(.medium))
-                                        .foregroundStyle(.secondary)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(Color.card, in: RoundedRectangle(cornerRadius: IndexTokens.compactRadius))
-                            .overlay(RoundedRectangle(cornerRadius: IndexTokens.compactRadius).stroke(Color.cardBorder, lineWidth: 1))
-                        }
-                    }
-                }
-                Spacer(minLength: 16)
+  @Bindable var app: AppState
+  let store: StudyStore
+  @State private var showGoal = false
+  @State private var editGoal: WeeklyGoal?
+  @State private var showRule = false
+  @State private var editRule: RecurrenceRule?
+  @State private var showSuggestions = false
+  @State private var proposals: [PlanSuggestion] = []
+  @State private var editing: StudyBlock?
+  @Environment(\.isSnapshotCapture) private var snapshot
+  private var week: String { StudyDate.week(app.selectedDay) }
+  var body: some View {
+    IndexScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        HStack(alignment: .bottom) {
+          PageHeader(
+            eyebrow: StudyDate.label(week, format: "yyyy년 M월 d일") + " – "
+              + StudyDate.label(StudyDate.adding(week, days: 6), format: "M월 d일"), title: "주간 학습 배치"
+          )
+          HStack(spacing: 14) {
+            Button {
+              app.selectedDay = StudyDate.adding(app.selectedDay, days: -7)
+            } label: {
+              Image(systemName: "chevron.left")
+            }.help("이전 주")
+            Button("이번 주") { app.selectedDay = StudyDate.key() }
+            Button {
+              app.selectedDay = StudyDate.adding(app.selectedDay, days: 7)
+            } label: {
+              Image(systemName: "chevron.right")
+            }.help("다음 주")
+          }.buttonStyle(.plain).font(StudyType.label)
+        }
+        ViewThatFits(in: .horizontal) {
+          weekCanvas(detailed: true).frame(minWidth: 840)
+          weekCanvas(detailed: false)
+        }
+        QuickAddBar(app: app, store: store, day: app.selectedDay)
+        AdaptiveColumns {
+          VStack(alignment: .leading, spacing: 16) {
+            HStack {
+              Text(StudyDate.label(app.selectedDay, format: "M월 d일 EEEE")).font(StudyType.section)
+              Spacer()
+              Text("\(store.dayBlocks(app.selectedDay).count)개 학습").font(StudyType.detail)
+                .foregroundStyle(Color.secondaryInk)
+              Button {
+                app.showNewBlock = true
+              } label: {
+                Image(systemName: "plus")
+              }.buttonStyle(.plain)
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: IndexTokens.pageMaxWidth)
-        }
-        .navigationTitle("계획")
-        .sheet(isPresented: $showGoal) { GoalEditor(store: store, week: week) }
-        .sheet(item: $editGoal) { goal in GoalEditor(store: store, week: week, goal: goal) }
-        .sheet(isPresented: $showRule) { RuleEditor(store: store) }
-        .sheet(item: $editRule) { rule in RuleEditor(store: store, rule: rule) }
-        .sheet(isPresented: $showSuggestions) { SuggestionsView(app: app, store: store, suggestions: proposals) }
-    }
-}
-
-struct SuggestionsView: View {
-    let app: AppState, store: StudyStore
-    let suggestions: [PlanSuggestion]
-    @Environment(\.dismiss) private var dismiss
-    @State private var error: String?
-    var body: some View {
-        EditorFrame(title: "이번 주 계획 제안", saveTitle: "계획에 추가", save: apply) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("주간 목표와 완강 목표일을 기준으로 아직 배치하지 않은 다음 강의를 배분했습니다. 기존 수동 계획은 그대로 유지됩니다.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                if suggestions.isEmpty {
-                    Text("추가할 제안이 없습니다. 강좌의 완강 목표일이나 이번 주 인강 목표를 먼저 설정해 주세요.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 30)
-                }
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(suggestions) { s in
-                            HStack(spacing: 12) {
-                                Text(StudyDate.label(s.day, format: "M/d (E)"))
-                                    .font(.system(size: 12.5).weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 72, alignment: .leading)
-                                if let c = store.course(s.courseID) {
-                                    SubjectTag(subject: c.subject)
-                                }
-                                Text("\(s.title) · \(s.lesson)강")
-                                    .font(.callout.weight(.medium))
-                                    .foregroundStyle(Color.graphite)
-                                Spacer()
-                            }
-                            .padding(.vertical, 10)
-                            Divider()
-                        }
-                    }
-                }
-                InlineError(message: error)
+            if store.dayBlocks(app.selectedDay).isEmpty {
+              Text("배치된 학습이 없습니다.").font(StudyType.body).foregroundStyle(Color.secondaryInk)
+                .padding(.vertical, 24)
             }
-            .padding(22)
-            .frame(height: 360)
-        }
-    }
-    private func apply() {
-        do {
-            try store.apply(suggestions)
-            app.notice = "제안한 학습 \(suggestions.count)건을 계획에 추가했습니다."
-            dismiss()
-        } catch {
-            self.error = error.localizedDescription
-        }
-    }
-}
-
-private struct DayDropModifier: ViewModifier {
-    let enabled: Bool
-    let onDropID: (UUID) -> Void
-    func body(content: Content) -> some View {
-        if enabled {
-            content.dropDestination(for: String.self) { items, _ in
-                guard let id = items.first.flatMap(UUID.init(uuidString:)) else { return false }
-                onDropID(id)
-                return true
+            LazyVGrid(
+              columns: [GridItem(.adaptive(minimum: 330), spacing: 16, alignment: .top)],
+              spacing: 16
+            ) {
+              ForEach(store.dayBlocks(app.selectedDay)) {
+                BlockCard(app: app, store: store, block: $0)
+              }
             }
-        } else {
-            content
+          }
+          goals
         }
+        rules
+      }.padding(StudySpace.page).frame(maxWidth: IndexTokens.pageMaxWidth)
+    }.navigationTitle("계획")
+      .sheet(isPresented: $showGoal) { GoalEditor(store: store, week: week) }
+      .sheet(item: $editGoal) { GoalEditor(store: store, week: week, goal: $0) }
+      .sheet(isPresented: $showRule) { RuleEditor(store: store) }
+      .sheet(item: $editRule) { RuleEditor(store: store, rule: $0) }
+      .sheet(isPresented: $showSuggestions) {
+        SuggestionsView(app: app, store: store, suggestions: proposals)
+      }
+      .sheet(item: $editing) { BlockEditor(app: app, store: store, day: $0.day, block: $0) }
+  }
+  private func weekCanvas(detailed: Bool) -> some View {
+    HStack(alignment: .top, spacing: 0) {
+      ForEach(0..<7, id: \.self) { offset in
+        let day = StudyDate.adding(week, days: offset)
+        let list = store.dayBlocks(day)
+        let selected = app.selectedDay == day
+        let done = list.filter { store.status($0) == .done }.count
+        VStack(alignment: .leading, spacing: 0) {
+          Button {
+            app.selectedDay = day
+          } label: {
+            VStack(alignment: .leading, spacing: 8) {
+              HStack {
+                Text(StudyDate.label(day, format: "E")).font(StudyType.detail)
+                Spacer(minLength: 0)
+                if day == StudyDate.key() {
+                  Circle().fill(Color.studyAccent).frame(width: 5, height: 5)
+                }
+              }
+              Text(StudyDate.label(day, format: "d")).font(StudyType.index)
+              HStack(spacing: 2) {
+                ForEach(Array(Set(list.map(\.subject))).sorted(), id: \.self) { subject in
+                  Rectangle().fill(Color.subject(subject)).frame(height: 3)
+                }
+              }.frame(height: 3)
+              Text(list.isEmpty ? "—" : "\(done) / \(list.count) 완료").font(StudyType.small)
+                .foregroundStyle(Color.secondaryInk)
+            }.foregroundStyle(selected ? Color.studyAccent : Color.graphite).padding(
+              detailed ? 14 : 9
+            ).frame(maxWidth: .infinity, alignment: .leading)
+              .background(selected ? Color.studyAccent.opacity(0.08) : .clear)
+              .overlay(alignment: .top) {
+                Rectangle().fill(selected ? Color.studyAccent : .clear).frame(height: 3)
+              }
+          }.buttonStyle(.plain).accessibilityLabel(
+            StudyDate.label(day) + ", \(done)/\(list.count)개 완료"
+          ).accessibilityAddTraits(selected ? .isSelected : [])
+          if detailed {
+            VStack(alignment: .leading, spacing: 10) {
+              ForEach(
+                Array(
+                  (list.filter { store.status($0) != .done }
+                    + list.filter { store.status($0) == .done }).prefix(3))
+              ) { b in
+                Button {
+                  app.selectedDay = day
+                  editing = b
+                } label: {
+                  HStack(alignment: .top, spacing: 5) {
+                    Image(systemName: store.status(b) == .done ? "checkmark" : b.kind.symbol).font(
+                      .system(size: 10))
+                    Text(b.title).font(StudyType.small).lineLimit(2).multilineTextAlignment(
+                      .leading)
+                  }
+                  .foregroundStyle(
+                    store.status(b) == .done ? Color.secondaryInk : Color.subject(b.subject))
+                }.buttonStyle(.plain).draggable(b.id.uuidString)
+              }
+              if list.count > 3 {
+                Text("+\(list.count-3)개").font(StudyType.small).foregroundStyle(Color.secondaryInk)
+              }
+              Spacer(minLength: 0)
+            }.padding(12).frame(minHeight: 105, maxHeight: .infinity, alignment: .topLeading)
+          }
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+          .overlay(alignment: .trailing) {
+            if offset < 6 { Rectangle().fill(Color.cardBorder).frame(width: 1) }
+          }
+          .modifier(
+            DayDropModifier(enabled: !snapshot) { id in
+              if let b = store.blocks.first(where: { $0.id == id }) { app.move(b, to: day) }
+            })
+      }
+    }.fixedSize(horizontal: false, vertical: true).background(Color.card)
+      .clipShape(RoundedRectangle(cornerRadius: 6)).overlay(
+        RoundedRectangle(cornerRadius: 6).stroke(Color.cardBorder))
+  }
+  private var goals: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      HStack {
+        Text("이번 주 목표").font(StudyType.section)
+        Spacer()
+        Button {
+          showGoal = true
+        } label: {
+          Image(systemName: "plus")
+        }.buttonStyle(.plain)
+      }
+      let list = store.goals.filter { $0.week == week }
+      if list.isEmpty {
+        Text("강의 수와 풀이 분량을 정해 보세요.").font(StudyType.detail).foregroundStyle(Color.secondaryInk)
+      }
+      ForEach(list) { g in
+        VStack(alignment: .leading, spacing: 10) {
+          HStack {
+            Text(g.subject).foregroundStyle(Color.subject(g.subject))
+            Spacer()
+            if snapshot {
+              Image(systemName: "ellipsis")
+            } else {
+              Menu {
+                Button("목표 수정") { editGoal = g }
+                Button("삭제", role: .destructive) { app.perform { try store.deleteGoal(g) } }
+              } label: {
+                Image(systemName: "ellipsis")
+              }.menuStyle(.borderlessButton).fixedSize()
+            }
+          }.font(StudyType.detail)
+          Text(store.course(g.courseID)?.title ?? g.kind.label).font(StudyType.label).lineLimit(2)
+          HStack(alignment: .firstTextBaseline) {
+            Text("\(store.achieved(g))").font(StudyType.index)
+            Text("/ \(g.target)\(g.unit)").font(StudyType.detail).foregroundStyle(
+              Color.secondaryInk)
+          }
+          IndexProgressBar(
+            value: Double(store.achieved(g)), total: Double(g.target), tint: .subject(g.subject),
+            height: 3)
+          Text(
+            "예정 \(store.plannedPending(g))\(g.unit) · 남은 \(max(0,g.target-store.achieved(g)))\(g.unit)"
+          ).font(StudyType.small).foregroundStyle(Color.secondaryInk)
+          Divider()
+        }
+      }
+      Button("계획 제안") {
+        proposals = store.suggestions(week: week)
+        showSuggestions = true
+      }.buttonStyle(StudyButtonStyle())
+    }.padding(20).frame(maxWidth: .infinity, alignment: .leading).background(Color.card)
+      .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 1) }
+  }
+  private var rules: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack {
+        Text("반복 복습").font(StudyType.section)
+        Spacer()
+        Button("반복 추가") { showRule = true }.buttonStyle(.borderless)
+      }
+      ForEach(store.rules) { rule in
+        HStack {
+          SubjectTag(subject: rule.subject)
+          Text(rule.title).font(StudyType.body)
+          Spacer()
+          Text(
+            rule.enabled
+              ? rule.interval > 0
+                ? "\(rule.interval)일마다"
+                : rule.weekdays.sorted().map { ["", "일", "월", "화", "수", "목", "금", "토"][$0] }.joined(
+                  separator: "·") : "중단됨"
+          ).font(StudyType.detail).foregroundStyle(Color.secondaryInk)
+          Button("수정") { editRule = rule }.buttonStyle(.borderless)
+        }.padding(.vertical, 10)
+        Divider()
+      }
     }
+  }
 }
