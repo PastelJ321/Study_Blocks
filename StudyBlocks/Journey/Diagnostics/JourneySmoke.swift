@@ -8,6 +8,22 @@ import AppKit
       }
       return NSApp.windows.compactMap(\.contentView).flatMap(walk)
     }
+    static func visibleViews() -> [JourneySKView] {
+      views().filter {
+        $0.window?.isVisible == true && $0.window?.isMiniaturized != true
+          && $0.window?.occlusionState.contains(.visible) == true && !NSApp.isHidden
+      }
+    }
+    static func sceneStates() -> [[String: Any]] {
+      views().map {
+        [
+          "window": $0.window?.title ?? "", "visible": $0.window?.isVisible ?? false,
+          "occluded": $0.window?.occlusionState.contains(.visible) != true,
+          "camera": $0.worldScene.cameraSelection.rawValue,
+          "light": $0.worldScene.lightSelection.rawValue, "paused": $0.isPaused,
+        ]
+      }
+    }
     static func run(focus: FocusCoordinator, folder: URL) {
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       let keys = ["journey.vehicle", "journey.route", "journey.camera", "journey.light"]
@@ -100,9 +116,10 @@ import AppKit
         focus.configure(camera: .window)
       }
       after(27) {
-        report["cameraTransitionApplied"] = views().filter {
-          $0.window?.isVisible == true && $0.window?.title == "집중 여행"
-        }.allSatisfy { $0.worldScene.cameraSelection == .window }
+        let visible = visibleViews()
+        report["cameraTransitionScenes"] = sceneStates()
+        report["cameraTransitionApplied"] =
+          !visible.isEmpty && visible.allSatisfy { $0.worldScene.cameraSelection == .window }
         focus.pause()
         let elapsed = focus.elapsed
         report["transferRecorded"] =
@@ -123,6 +140,31 @@ import AppKit
         }
         report["error"] = focus.error ?? ""
         report["frames"] = views().map { $0.frameUpdates }
+        focus.configure(camera: .follow)
+      }
+      var idleFrames = 0
+      after(28) {
+        let visible = visibleViews()
+        report["idleFollowScenes"] = sceneStates()
+        report["idleFollowApplied"] =
+          !visible.isEmpty && visible.allSatisfy { $0.worldScene.cameraSelection == .follow }
+        focus.configure(camera: .window, light: .night)
+      }
+      after(30) {
+        let visible = visibleViews()
+        report["idleCameraScenes"] = sceneStates()
+        report["idleCameraAndLightApplied"] =
+          !visible.isEmpty
+          && visible.allSatisfy {
+            $0.worldScene.cameraSelection == .window && $0.worldScene.lightSelection == .night
+          }
+        idleFrames = visible.reduce(0) { $0 + $1.frameUpdates }
+      }
+      after(32) {
+        let visible = visibleViews()
+        report["idleRenderingSettled"] =
+          !visible.isEmpty && visible.allSatisfy { $0.isPaused }
+          && visible.reduce(0) { $0 + $1.frameUpdates } == idleFrames
         do {
           try JSONSerialization.data(
             withJSONObject: report, options: [.prettyPrinted, .sortedKeys]

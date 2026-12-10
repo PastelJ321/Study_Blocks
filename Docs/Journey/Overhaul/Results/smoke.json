@@ -2,17 +2,98 @@
   "animatedBeforePause" : true,
   "blocksUnchanged" : true,
   "cameraTransitionApplied" : true,
-  "elapsed" : 24.354957083240151,
-  "elapsedWhileHidden" : 18.318498916458338,
+  "cameraTransitionScenes" : [
+    {
+      "camera" : "window",
+      "light" : "sunset",
+      "occluded" : false,
+      "paused" : false,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "window",
+      "light" : "sunset",
+      "occluded" : false,
+      "paused" : false,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "deck",
+      "light" : "sunset",
+      "occluded" : true,
+      "paused" : true,
+      "visible" : false,
+      "window" : "작은 집중 여행"
+    }
+  ],
+  "elapsed" : 24.269086458254606,
+  "elapsedWhileHidden" : 18.229669124819338,
   "error" : "",
   "finishedOnce" : true,
   "finishedState" : "finished",
   "frames" : [
-    72,
-    62,
-    2
+    517,
+    438,
+    1
   ],
   "hiddenFramesStopped" : true,
+  "idleCameraAndLightApplied" : true,
+  "idleCameraScenes" : [
+    {
+      "camera" : "window",
+      "light" : "night",
+      "occluded" : false,
+      "paused" : true,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "window",
+      "light" : "night",
+      "occluded" : false,
+      "paused" : true,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "deck",
+      "light" : "sunset",
+      "occluded" : true,
+      "paused" : true,
+      "visible" : false,
+      "window" : "작은 집중 여행"
+    }
+  ],
+  "idleFollowApplied" : true,
+  "idleFollowScenes" : [
+    {
+      "camera" : "follow",
+      "light" : "sunset",
+      "occluded" : false,
+      "paused" : true,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "follow",
+      "light" : "sunset",
+      "occluded" : false,
+      "paused" : true,
+      "visible" : true,
+      "window" : "집중 여행"
+    },
+    {
+      "camera" : "deck",
+      "light" : "sunset",
+      "occluded" : true,
+      "paused" : true,
+      "visible" : false,
+      "window" : "작은 집중 여행"
+    }
+  ],
+  "idleRenderingSettled" : true,
   "idleTransferStarts" : true,
   "idleTransferUsesBoatRoute" : true,
   "inactiveClockContinues" : true,
@@ -20,15 +101,15 @@
   "initialViewState" : [
     {
       "appHidden" : false,
-      "paused" : true,
-      "scenePaused" : true,
-      "size" : "{858, 536}",
+      "paused" : false,
+      "scenePaused" : false,
+      "size" : "{687, 429.5}",
       "visible" : true
     },
     {
       "appHidden" : false,
-      "paused" : true,
-      "scenePaused" : true,
+      "paused" : false,
+      "scenePaused" : false,
       "size" : "{1100, 700}",
       "visible" : true
     }
@@ -38,7 +119,7 @@
   "saveFailurePauses" : true,
   "saveRetryRecovers" : true,
   "selectionContinuous" : true,
-  "sessionID" : "E38999A4-2656-4A77-B8C2-0FD99F60FC22",
+  "sessionID" : "C31A2B37-8793-48C3-A3DB-48EF27882C09",
   "subjectSaved" : true,
   "transferRecorded" : true
 }

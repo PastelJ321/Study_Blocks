@@ -2,12 +2,50 @@ import AppKit
 import SpriteKit
 import SwiftUI
 
-struct JourneyCanvas: NSViewRepresentable {
-  var focus: FocusCoordinator
-  var animate = true
+/// Value inputs are read during SwiftUI's body evaluation, including while the clock is idle.
+@MainActor struct JourneyRenderInput: Equatable {
+  let vehicle: JourneyVehicle
+  let camera: JourneyCamera
+  let light: JourneyLight
+  let elapsed: Double
+  let running: Bool
+  let lowPower: Bool
+  let reducedMotion: Bool
+  let sample: WorldSceneSample
+  let region: String
+  let nextTitle: String
+  let approach: Double
+  init(_ focus: FocusCoordinator) {
+    vehicle = focus.vehicle
+    camera = focus.camera
+    light = focus.light
+    elapsed = focus.elapsed
+    running = focus.running
+    lowPower = focus.lowPower
+    reducedMotion = focus.reducedMotion
+    sample = focus.sceneSample
+    region = focus.place.id
+    nextTitle = focus.nextPlace?.title ?? focus.place.title
+    let voyage = focus.voyage
+    approach =
+      voyage.edge.map {
+        ($0.km - voyage.position.km) / voyage.vehicle.virtualKilometersPerHour * 3600
+      } ?? 0
+  }
+}
+
+@MainActor struct JourneyCanvas: NSViewRepresentable {
+  let focus: FocusCoordinator
+  let animate: Bool
+  private let input: JourneyRenderInput
+  init(focus: FocusCoordinator, animate: Bool = true) {
+    self.focus = focus
+    self.animate = animate
+    input = JourneyRenderInput(focus)
+  }
   func makeNSView(context: Context) -> JourneySKView { JourneySKView() }
   func updateNSView(_ view: JourneySKView, context: Context) {
-    view.configure(focus, animate: animate)
+    view.configure(focus, animate: animate, input: input)
   }
   static func dismantleNSView(_ view: JourneySKView, coordinator: ()) { view.stop() }
 }
@@ -36,29 +74,23 @@ struct JourneyCanvas: NSViewRepresentable {
   }
   convenience init() { self.init(frame: CGRect(x: 0, y: 0, width: 640, height: 400)) }
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-  func configure(_ f: FocusCoordinator, animate: Bool) {
+  func configure(_ f: FocusCoordinator, animate: Bool, input: JourneyRenderInput? = nil) {
+    let input = input ?? JourneyRenderInput(f)
     focus = f
     self.animate = animate
     let visible =
       window?.isVisible == true && window?.isMiniaturized != true
       && window?.occlusionState.contains(.visible) != false && !NSApp.isHidden
-    let reduce = f.reducedMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    enabled = f.running && animate && !reduce
+    let reduce = input.reducedMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    enabled = input.running && animate && !reduce
     if visible || !worldScene.hasArtwork {
-      let state = f.voyage
-      let seconds = f.elapsed
-      let approach = state.edge.map {
-        ($0.km - state.position.km) / state.vehicle.virtualKilometersPerHour * 3600
-      }
       let changed = worldScene.sync(
-        vehicle: f.vehicle, route: f.sceneSample.route, view: f.camera, light: f.light,
-        elapsed: seconds,
-        running: enabled, reduceMotion: reduce, region: f.place.id,
-        nextTitle: f.nextPlace?.title ?? f.place.title, approach: approach ?? 0,
-        sample: f.sceneSample)
+        vehicle: input.vehicle, route: input.sample.route, view: input.camera, light: input.light,
+        elapsed: input.elapsed, running: enabled, reduceMotion: reduce, region: input.region,
+        nextTitle: input.nextTitle, approach: input.approach, sample: input.sample)
       if changed && visible && !enabled { drawStaticFrame() }
     }
-    renderer.preferredFramesPerSecond = f.lowPower || bounds.width < 600 ? 15 : 30
+    renderer.preferredFramesPerSecond = input.lowPower || bounds.width < 600 ? 15 : 30
     if staticFrame == nil { renderer.isPaused = !visible || !enabled }
     renderer.needsDisplay = true
   }

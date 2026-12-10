@@ -1,4 +1,4 @@
-# Verification — 2026-12-09 (Asia/Seoul)
+# Verification — 2026-12-09–10 (Asia/Seoul)
 
 ## 화면 비교
 
@@ -44,6 +44,12 @@ Debug, Apple Silicon Mac, 동일 프로세스의 주 화면+큰 여행 창 2개�
 실행 검사 결과: [smoke](Results/smoke.json), [복구 쓰기](Results/recovery-write.json), [복구 읽기](Results/recovery-read.json), [활성 렌더 측정](Results/active-performance.json), [연속 위치](Results/sequence-report.json), [motion](Results/motion-report.json). 잠자기 검사는 NSWorkspace 알림 모사이며 물리적 잠자기 검증을 대신하지 않는다.
 
 실제 dist QA 실행에서 14강 완료 후 강좌 14/14·완강, 실행 취소 후 13/14·다음 14를 확인했다. 실제 사용자의 Application Support에 샘플/검증 학습을 삽입하지 않았다.
+
+## 최종 재검수 — 12월 10일
+
+세션이 없는 상태에서 시점 선택은 바뀌지만 풍경이 그대로 남던 문제를 발견했다. SwiftUI 평가 시 렌더 입력을 값으로 전달하도록 변경해, 타이머 갱신 없이도 시점·조명·절전 설정이 renderer에 전달되도록 했다. 실제 QA 앱에서 화면 이동 없이 창가→외부 동행, 낮→달빛 전환을 CUA로 확인했다.
+
+새 Debug 실행 검사에서는 활성 창의 시점 전환, 종료 후 외부 동행→창가/달빛 갱신, 정지 장면의 프레임 중단이 모두 통과했다. 가려진 창은 렌더를 중단하므로 검사에서 화면에 노출된 창과 구분한다. [smoke.json](Results/smoke.json)에 창별 occlusion·시점·조명·pause 상태도 남겼으며, 검사 대상이 비어 있으면 실패한다. 집중 종료 후 학습 상태 불변, 숨김 중 시간 누적, 저장 실패 후 일시정지/복구도 같은 실행에서 재확인했다.
 
 ## 남은 한계
 

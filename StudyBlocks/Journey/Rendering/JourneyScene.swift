@@ -15,6 +15,7 @@ import SpriteKit
   private var lastFrame: Double?
   private var transition: SKNode?
   private(set) var frameUpdates = 0
+  private(set) var lightSelection: JourneyLight = .day
   private(set) var cameraSelection: JourneyCamera = .follow
   var hasArtwork: Bool { composition != nil }
   override init(size: CGSize) {
@@ -50,6 +51,7 @@ import SpriteKit
     let selection = vehicle.cameras.contains(view) ? view : vehicle.cameras[0]
     let newKey =
       "\(vehicle.rawValue)-\(selection.rawValue)-\(light.rawValue)-\(state.biome.rawValue)-\(state.seed % 3)-\(state.direction)-\(state.event?.rawValue ?? "none")"
+    self.lightSelection = light
     self.vehicle = vehicle
     self.cameraSelection = selection
     self.elapsed = elapsed

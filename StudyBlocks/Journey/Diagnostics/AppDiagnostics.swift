@@ -57,7 +57,8 @@ extension AppState {
           "displayVersion": Bundle.main.object(forInfoDictionaryKey: "SBDevelopmentID") ?? "Xcode",
           "commit": BuildIdentity.commit,
           "build": BuildIdentity.number,
-          "rendered": true,
+          "windowVisible": NSApp.windows.contains { $0.isVisible },
+          "rootContentAttached": NSApp.windows.contains { $0.contentView != nil },
           "startupError": self.startupError ?? "",
           "windows": windows,
           "courses": self.store?.courses.map { course -> [String: Any] in

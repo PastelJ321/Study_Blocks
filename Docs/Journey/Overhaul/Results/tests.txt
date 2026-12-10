@@ -1,8 +1,9 @@
-	 Executed 62 tests, with 0 failures (0 unexpected) in 1.170 (1.178) seconds
-	 Executed 62 tests, with 0 failures (0 unexpected) in 1.170 (1.180) seconds
+	 Executed 62 tests, with 0 failures (0 unexpected) in 1.305 (1.313) seconds
+	 Executed 62 tests, with 0 failures (0 unexpected) in 1.305 (1.316) seconds
 WRITE_OK courses=1 completed=2 next=3
 READ_OK courses=1 completed=2 next=3 blocks=2 weekly=10/20
 testFailedRenameRestoresPrevious (test_release.PublishTests) ... ok
 testUnknownDistFileIsPreserved (test_release.PublishTests) ... ok
 testValidatedReplacement (test_release.PublishTests) ... ok
 Ran 3 tests in 0.006s
+OK
