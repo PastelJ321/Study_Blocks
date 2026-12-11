@@ -182,6 +182,11 @@
         }
       }
       report["lightingWeatherRebuilds"] = scene.diagnosticRebuilds - rebuilds
+      report["lightingWeatherSamples"] =
+        ProcessInfo.processInfo.environment["SB_CAPTURE_FAST"] == "1" ? 0 : 80
+      report["catalogRenderCount"] =
+        ProcessInfo.processInfo.environment["SB_CAPTURE_FAST"] == "1"
+        ? 0 : SceneVariantCatalog.all.count
       sample.seed += 1
       scene.sync(
         vehicle: .express, route: sample.route, view: .window, light: .day, elapsed: 7300,

@@ -1,0 +1,42 @@
+{
+  "kind": "accelerated-pure-Swift-simulation",
+  "hours": 8192,
+  "climateSeasonCombinations": 128,
+  "weatherOccupancyPercent": {
+    "blizzard": 0.05747477213541666,
+    "clear": 38.944905598958336,
+    "drizzle": 10.961710611979173,
+    "fog": 7.696126302083334,
+    "overcast": 11.102905273437495,
+    "partlyCloudy": 14.817301432291654,
+    "rain": 9.74751790364583,
+    "shower": 1.9953409830729145,
+    "sleet": 0.16438802083333334,
+    "snow": 2.2371419270833335,
+    "thunder": 0.20294189453124997,
+    "wind": 2.0722452799479165
+  },
+  "weatherTransitionCounts": {
+    "clear": 6407,
+    "drizzle": 4204,
+    "fog": 2949,
+    "overcast": 4489,
+    "partlyCloudy": 6102,
+    "rain": 2112,
+    "shower": 1439,
+    "wind": 875,
+    "thunder": 198,
+    "sleet": 42,
+    "snow": 583,
+    "blizzard": 46
+  },
+  "specialCounts": {
+    "meteor": 2431,
+    "rainbow": 2526,
+    "fireflies": 118,
+    "aurora": 98
+  },
+  "contradictionSamples": 0,
+  "reachableVariants": 27,
+  "method": "Equal 64-hour weight per climate-season bucket, 30-focus-second samples; intervals are per-run occurrences, not wall time."
+}

@@ -67,6 +67,7 @@ struct JourneyWorldSettings: View {
       }
       Toggle("움직임 줄이기", isOn: $focus.reducedMotion).toggleStyle(.checkbox)
     }.font(StudyType.body).padding(22).frame(width: 340)
+      .foregroundStyle(Color.graphite).tint(Color.studyAccent).background(Color.card)
   }
   private func changeClock(mode: WorldTimeMode? = nil, rate: Double? = nil, hour: Double? = nil) {
     focus.editLiving { state in

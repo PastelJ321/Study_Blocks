@@ -3,7 +3,7 @@
 Study Blocks(공부 블록)는 **학습량과 진도**를 중심으로 공부를 관리하는 macOS 전용 학습 플래너입니다.
 SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 서버나 계정 연동 없이 모든 데이터를 사용자의 Mac에 로컬로 저장합니다.
 
-현재 브랜치는 **2D Journey 확장 개발판**입니다. 기존 1.1 정식 Release와 다운로드 ZIP은 그대로 두며, 여행 기능은 [JOURNEY.md](JOURNEY.md), 최신 UI·아트 개편 검수는 [Overhaul](Docs/Journey/Overhaul/README.md)을 참고하세요.
+현재 브랜치는 **2D Journey 확장 개발판**입니다. 기존 1.1 정식 Release와 다운로드 ZIP은 그대로 두며, 여행 기능은 [JOURNEY.md](JOURNEY.md), UI·아트 개편은 [Overhaul](Docs/Journey/Overhaul/README.md), 자동 시간·날씨·풍경과 성능 검수는 [Living World](Docs/Journey/LivingWorld/README.md)를 참고하세요.
 
 ![오늘 화면 (라이트 모드)](Docs/Screenshots/today-light.png)
 
@@ -102,7 +102,7 @@ SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 
   ```text
   ~/Library/Application Support/com.pastelj.studyblocks/Study.store
   ```
-- 앱 파일을 다른 폴더로 옮기거나 1.0.0에서 1.1로 업데이트해도 동일한 저장소 경로를 사용합니다. 이 개발판은 기존 `StudySchemaV1` 학습 데이터를 V2·V3 추가 스키마로 마이그레이션합니다.
+- 앱 파일을 다른 폴더로 옮기거나 1.0.0에서 1.1로 업데이트해도 동일한 저장소 경로를 사용합니다. 이 개발판은 기존 `StudySchemaV1` 학습 데이터를 V2·V3·V4 스키마로 마이그레이션합니다. 자동 시간과 날씨는 V4 여정 payload의 선택적 메타데이터로 저장합니다.
 - 날짜 계산은 시스템 시간대와 무관하게 **한국 표준시(`Asia/Seoul`)** 및 **월요일 시작 주간**을 기준으로 동작합니다.
 - 인강 완료 여부는 `LessonCompletion`(강좌 ID + 강의 번호)을 단일 기준으로 삼아 모든 화면의 상태가 일치하도록 유지합니다. 처음 강좌를 등록할 때 입력한 기존 완료 강의 수는 `isInitial`로 구분되어 오늘이나 이번 주의 신규 학습량 통계에 중복 합산되지 않습니다.
 

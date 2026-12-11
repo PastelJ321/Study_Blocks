@@ -1,0 +1,86 @@
+{
+  "activeSeconds" : 120.09538383339532,
+  "kind" : "real-active-Release-mini-rain",
+  "requestedActiveSeconds" : 1800,
+  "rows" : [
+    {
+      "cacheCount" : 3,
+      "cacheMiB" : 3.25823974609375,
+      "cpuPercent" : 7.5713250155844154,
+      "focusElapsed" : 60.306613208260387,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 5.8037530000000004,
+        "footprintMiB" : 166.8760986328125,
+        "peakRSSMiB" : 240.640625,
+        "rssMiB" : 194.34375,
+        "uptime" : 1220513.7900785001
+      },
+      "sampleSeconds" : 60.09364266670309,
+      "seconds" : 60.09364266670309,
+      "thermal" : 0,
+      "windows" : [
+        {
+          "callbacks" : 0,
+          "callbacksPerSecond" : 0,
+          "nodes" : 1,
+          "occluded" : true,
+          "particles" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "title" : "집중 여행"
+        },
+        {
+          "callbacks" : 803,
+          "callbacksPerSecond" : 13.362478364869188,
+          "nodes" : 157,
+          "occluded" : true,
+          "particles" : 77,
+          "paused" : true,
+          "rebuilds" : 1,
+          "title" : "작은 집중 여행"
+        }
+      ]
+    },
+    {
+      "cacheCount" : 3,
+      "cacheMiB" : 3.25823974609375,
+      "cpuPercent" : 6.9099011451713235,
+      "focusElapsed" : 120.30662237480283,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 9.9498139999999999,
+        "footprintMiB" : 147.7979736328125,
+        "peakRSSMiB" : 240.640625,
+        "rssMiB" : 147.765625,
+        "uptime" : 1220573.7918196667
+      },
+      "sampleSeconds" : 60.001741166692227,
+      "seconds" : 120.09538383339532,
+      "thermal" : 0,
+      "windows" : [
+        {
+          "callbacks" : 0,
+          "callbacksPerSecond" : 0,
+          "nodes" : 1,
+          "occluded" : true,
+          "particles" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "title" : "집중 여행"
+        },
+        {
+          "callbacks" : 994,
+          "callbacksPerSecond" : 16.566185925147497,
+          "nodes" : 157,
+          "occluded" : true,
+          "particles" : 77,
+          "paused" : true,
+          "rebuilds" : 1,
+          "title" : "작은 집중 여행"
+        }
+      ]
+    }
+  ],
+  "source" : "unrecorded"
+}

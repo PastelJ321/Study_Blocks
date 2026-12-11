@@ -1,0 +1,588 @@
+{
+  "configuration" : "Release",
+  "rows" : [
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 4.764110832182455,
+      "focusAdded" : 12.999990958254784,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 1.376295,
+        "footprintMiB" : 96.141654968261719,
+        "peakRSSMiB" : 125.796875,
+        "rssMiB" : 125.734375,
+        "uptime" : 1219699.1189840834
+      },
+      "seconds" : 12.902890416560695,
+      "stage" : "study",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 1,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 0,
+          "textureCacheEstimatedMiB" : 0,
+          "textureDecodes" : 0,
+          "title" : "집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 4.0990106297195528,
+      "focusAdded" : 14.001252958318219,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 2.1368740000000002,
+        "footprintMiB" : 135.46977996826172,
+        "peakRSSMiB" : 165.15625,
+        "rssMiB" : 147.578125,
+        "uptime" : 1219714.72463475
+      },
+      "seconds" : 13.47164108324796,
+      "stage" : "home",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 1,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 0,
+          "textureCacheEstimatedMiB" : 0,
+          "textureDecodes" : 0,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 1,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 0,
+          "textureCacheEstimatedMiB" : 0,
+          "textureDecodes" : 0,
+          "title" : "집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 10.456255891788198,
+      "focusAdded" : 15.000228208489716,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 4.2634049999999997,
+        "footprintMiB" : 117.96977996826172,
+        "peakRSSMiB" : 166.40625,
+        "rssMiB" : 148.421875,
+        "uptime" : 1219731.774462875
+      },
+      "seconds" : 15.030791291501373,
+      "stage" : "immersive",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 1,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 0,
+          "textureCacheEstimatedMiB" : 0,
+          "textureDecodes" : 0,
+          "title" : "집중 여행",
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 4.8691961058093511,
+      "focusAdded" : 15.000674749957398,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 5.4705829999999995,
+        "footprintMiB" : 180.86056518554688,
+        "peakRSSMiB" : 281.484375,
+        "rssMiB" : 256.328125,
+        "uptime" : 1219749.5368587917
+      },
+      "seconds" : 15.647285166662186,
+      "stage" : "mini",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 1,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 0,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 3,
+          "textureCacheEstimatedMiB" : 3.25823974609375,
+          "textureDecodes" : 3,
+          "title" : "집중 여행",
+          "visible" : false
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 3,
+          "textureCacheEstimatedMiB" : 3.25823974609375,
+          "textureDecodes" : 3,
+          "title" : "작은 집중 여행",
+          "visible" : true
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 5.4249362643215582,
+      "focusAdded" : 16.000755583401769,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 6.685238,
+        "footprintMiB" : 213.43871307373047,
+        "peakRSSMiB" : 296.296875,
+        "rssMiB" : 208.21875,
+        "uptime" : 1219766.6958628334
+      },
+      "seconds" : 15.118371166754514,
+      "stage" : "both",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0.066144691711168754,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : false,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 6,
+          "textureCacheEstimatedMiB" : 9.5118408203125,
+          "textureDecodes" : 6,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : false,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : false,
+          "rebuilds" : 1,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 6,
+          "textureCacheEstimatedMiB" : 9.5118408203125,
+          "textureDecodes" : 6,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 6,
+          "textureCacheEstimatedMiB" : 9.5118408203125,
+          "textureDecodes" : 6,
+          "title" : "작은 집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 3.7750691178091724,
+      "focusAdded" : 15.000627583358437,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 7.4714910000000003,
+        "footprintMiB" : 301.45436096191406,
+        "peakRSSMiB" : 296.296875,
+        "rssMiB" : 223.734375,
+        "uptime" : 1219783.7981866668
+      },
+      "seconds" : 15.000758458394557,
+      "stage" : "cabin",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "작은 집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 3.8124541894893995,
+      "focusAdded" : 15.000263124937192,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 8.1971980000000002,
+        "footprintMiB" : 301.45436096191406,
+        "peakRSSMiB" : 296.296875,
+        "rssMiB" : 215.140625,
+        "uptime" : 1219801.0409650418
+      },
+      "seconds" : 15.229402666678652,
+      "stage" : "low-power",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "작은 집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 3.7754099195559396,
+      "focusAdded" : 15.000185833312571,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 8.955254,
+        "footprintMiB" : 301.45433807373047,
+        "peakRSSMiB" : 296.296875,
+        "rssMiB" : 215.140625,
+        "uptime" : 1219818.1967996252
+      },
+      "seconds" : 15.139627541881055,
+      "stage" : "reduced-motion",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : true
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "작은 집중 여행",
+          "visible" : false
+        }
+      ]
+    },
+    {
+      "blockWrites" : 0,
+      "cpuPercent" : 4.323968574922807,
+      "focusAdded" : 16.00011625001207,
+      "memory" : {
+        "blockWrites" : 0,
+        "cpu" : 9.7388899999999996,
+        "footprintMiB" : 301.51683807373047,
+        "peakRSSMiB" : 296.296875,
+        "rssMiB" : 215.203125,
+        "uptime" : 1219835.7244288335
+      },
+      "seconds" : 15.401568916626275,
+      "stage" : "hidden",
+      "thermal" : 0,
+      "windows" : [
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{687, 429.5}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : false
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 113,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 2,
+          "size" : "{1100, 700}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "집중 여행",
+          "visible" : false
+        },
+        {
+          "activeParticles" : 0,
+          "callbacksPerSecond" : 0,
+          "meanIntervalMs" : 0,
+          "missingAssets" : [
+
+          ],
+          "nodes" : 97,
+          "occluded" : true,
+          "p95IntervalMs" : 0,
+          "p99IntervalMs" : 0,
+          "paused" : true,
+          "rebuilds" : 1,
+          "size" : "{440, 290}",
+          "textureCacheCount" : 7,
+          "textureCacheEstimatedMiB" : 15.5135498046875,
+          "textureDecodes" : 7,
+          "title" : "작은 집중 여행",
+          "visible" : false
+        }
+      ]
+    }
+  ],
+  "source" : "unrecorded"
+}

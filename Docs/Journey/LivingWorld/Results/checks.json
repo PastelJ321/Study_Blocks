@@ -1,0 +1,24 @@
+{
+  "swiftTests": 77,
+  "swiftFailures": 0,
+  "buildTests": 3,
+  "persistenceProbe": "write/read with current native bin path passed",
+  "longPersistenceProbe": "28800 seconds accelerated checkpoint + independent read/JSON restoration passed",
+  "simulationHours": 8192,
+  "renderChecks": {
+    "caseCount": 21,
+    "catalogRenderCount": 27,
+    "estimatedCacheMiB": 63.66845703125,
+    "fallbackDiagnosticsClearable": true,
+    "lightingWeatherRebuilds": 0,
+    "lightingWeatherSamples": 80,
+    "microSeedRebuilds": 0,
+    "missingAssets": [],
+    "safeMissingArtFallback": true,
+    "textures": 29,
+    "variantCount": 27
+  },
+  "physicalSleep": "unverified; only NSWorkspace notification simulated",
+  "active30MinuteRender": "not achieved due occlusion",
+  "GPUAndEnergy": "unmeasured"
+}

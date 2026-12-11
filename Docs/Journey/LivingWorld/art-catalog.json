@@ -1,0 +1,124 @@
+{
+  "tool": "built-in image_gen",
+  "acceptedAtlases": 7,
+  "newGeographicPaintings": 20,
+  "additionalForwardPlates": 4,
+  "matchedNightPlates": 4,
+  "assets": [
+    {
+      "asset": "LivingCities",
+      "path": "StudyBlocks/Assets.xcassets/LivingCities.imageset/LivingCities.png",
+      "source": "exec-854eeb27-deec-4dc7-a252-e7d109e9366c.png",
+      "promptIndex": 0,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "4 independent city landscapes",
+      "compressedBytes": 3350111,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "dd2f7664ac007ed6d845c795735d3f64d853c8fbe4ec12c34b209ca77d97815c"
+    },
+    {
+      "asset": "LivingForests",
+      "path": "StudyBlocks/Assets.xcassets/LivingForests.imageset/LivingForests.png",
+      "source": "exec-ad6792b7-4d9e-45b3-9587-c2f58fe04029.png",
+      "promptIndex": 1,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "4 forest/season landscapes",
+      "compressedBytes": 3701623,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "2217860f39605152c1af6f4a82d9fbc4bf648d84e3d78786c2c2acf5ef3f0ca1"
+    },
+    {
+      "asset": "LivingWaters",
+      "path": "StudyBlocks/Assets.xcassets/LivingWaters.imageset/LivingWaters.png",
+      "source": "exec-dc5d3f4a-5347-47f6-ba86-7f68652bdddf.png",
+      "promptIndex": 2,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "4 river and lake landscapes",
+      "compressedBytes": 3286530,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "9024ee31a44ccdaa8ed64a314aa3c12429139ec7ecca6dabd8b827aa71fb64bd"
+    },
+    {
+      "asset": "LivingCountry",
+      "path": "StudyBlocks/Assets.xcassets/LivingCountry.imageset/LivingCountry.png",
+      "source": "exec-1e131516-8667-4665-b09e-ebe011e1c280.png",
+      "promptIndex": 3,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "4 countryside landscapes",
+      "compressedBytes": 3837656,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "ac35d4f4a249d95b3c0aa4d4d95e5e161905cf728ea28a8fe254cbde9780295b"
+    },
+    {
+      "asset": "LivingRegions",
+      "path": "StudyBlocks/Assets.xcassets/LivingRegions.imageset/LivingRegions.png",
+      "source": "exec-11d4e5f9-1234-45bb-89db-bb366e7a405e.png",
+      "promptIndex": 4,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "snow alpine, fishing coast, northern sea, arid plateau",
+      "compressedBytes": 3566846,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "54936faea4ffdbfa352c8f2958c7cb09f4e615b65ab836274690e027e0c98be9"
+    },
+    {
+      "asset": "LivingForward",
+      "path": "StudyBlocks/Assets.xcassets/LivingForward.imageset/LivingForward.png",
+      "source": "exec-20b5f369-5f6f-4a8b-9395-76cc1254dc57.png",
+      "promptIndex": 5,
+      "dimensions": [
+        1586,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "4 forward-view corridor plates",
+      "compressedBytes": 3771661,
+      "estimatedFullDecodeBytes": 6293248,
+      "sha256": "bd77a954c47c9ea21454afcecfcf4ccb5ab3e47f9e9831b399e0c9f9164982c6"
+    },
+    {
+      "asset": "LivingCitiesNight",
+      "path": "StudyBlocks/Assets.xcassets/LivingCitiesNight.imageset/LivingCitiesNight.png",
+      "source": "exec-202c4fc1-b133-4721-92fc-094ef6b2a91a.png",
+      "promptIndex": 6,
+      "dimensions": [
+        1585,
+        992
+      ],
+      "panelLayout": "2x2; top-left=0, top-right=1, bottom-left=2, bottom-right=3",
+      "description": "matched 4-city night lighting atlas",
+      "compressedBytes": 3085821,
+      "estimatedFullDecodeBytes": 6289280,
+      "sha256": "6327d13b0f3d272e38c3915657f8d7660bece5f98d2250cf52031f6dbe65f8bc"
+    }
+  ],
+  "rejected": [
+    {
+      "source": "exec-7cd64df5-21b5-4857-996b-4757382af61b.png",
+      "reason": "paper wash and colored alpha fringes behind vegetation"
+    },
+    {
+      "source": "exec-a9f91873-0cd3-4740-b91f-ad67d82e1948.png",
+      "reason": "colored alpha fringe remained after regeneration; excluded from product"
+    }
+  ]
+}

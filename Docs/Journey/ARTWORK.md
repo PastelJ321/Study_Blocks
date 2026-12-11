@@ -101,3 +101,7 @@ PNG 파일별 SHA-256·크기와 생성 도구 정보는 [manifest.json](manifes
 Built-in ImageGen, transparent background.
 
 > Use case: illustration-story. Asset type: transparent foreground layer for a native 2D painted travel game. Create one exquisite hand-painted small sailing yacht deck seen from seated passenger eye level looking FORWARD over its bow, wide 16:10 composition. This is a modest personal sailboat, not an ocean liner: a slim curved cream gunwale around a small triangular honey teak bow deck occupies only the lower 23 percent of the frame; delicate stainless lifelines arc to the bow, a slender wooden mast sits at the far left edge with a neatly furled ivory sail and fine taut ropes. A coiled rope, small brass cleat, subtle wood grain, lovingly painted fittings. Keep the upper center 75 percent genuinely TRANSPARENT for compositing an animated sea, horizon, and sky; all gaps between lifelines also transparent, NO painted water or land or sky. Painterly premium indie game illustration, warm paper texture and elegant linework, natural daylight, calm atmosphere, charming but precise nautical construction, no plastic 3D rendering. This needs to feel close to the water and intimate. No cabins or huge ship railings, no characters, no text, logo or watermark. Actual alpha transparency, not a checkerboard.
+
+## Living World 원화
+
+2026-12-11 추가한 도시·숲·강·시골·지역·전방·도시 야간 아틀라스의 출처, 실제 크기, SHA-256과 채택/제외 내역은 [Living World art-catalog](LivingWorld/art-catalog.json), 제작 명세는 [art-prompts](LivingWorld/art-prompts.json)에 기록한다.

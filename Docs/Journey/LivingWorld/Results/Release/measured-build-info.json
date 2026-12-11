@@ -1,0 +1,17 @@
+{
+  "commit": "03eba23fb590951ec6f33313b6c0ac19dbd9dab7",
+  "branch": "codex/journey-expansion",
+  "dirty": true,
+  "version": "1.1.1",
+  "build": "3",
+  "developmentID": "1.1.1-dev.03eba23.modified",
+  "builtAt": "2026-12-11T11:14:28+09:00",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "signing": "ad-hoc; verified; not notarized",
+  "zipSHA256": "afd1805b8a2a026eb686650a320b4923e3bb87d639250f4122f1eabdfc244744",
+  "executableSHA256": "147f863ea06d5c06414e8e01f2abd49bff5ac6c17fa0f6a92af9ba015a713486",
+  "bundleIdentifier": "com.pastelj.studyblocks"
+}
