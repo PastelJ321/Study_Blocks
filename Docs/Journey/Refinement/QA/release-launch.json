@@ -1,0 +1,35 @@
+{
+  "blocks" : 1,
+  "bundleID" : "com.pastelj.studyblocks",
+  "completedBlocks" : 0,
+  "courses" : [
+    {
+      "completed" : 12,
+      "id" : "5896CA3D-66A8-4A33-B9E5-8F2B9AFC4654",
+      "next" : 13,
+      "title" : "8시간 저장 검증",
+      "total" : 30
+    }
+  ],
+  "displayVersion" : "1.1.1",
+  "goals" : [
+
+  ],
+  "rendered" : true,
+  "startupError" : "",
+  "version" : "1.1.1",
+  "windows" : [
+    {
+      "frame" : "{{145, 95}, {1180, 800}}",
+      "miniaturized" : false,
+      "title" : "오늘",
+      "visible" : true
+    },
+    {
+      "frame" : "{{0, -33}, {36, 33}}",
+      "miniaturized" : false,
+      "title" : "Item-0",
+      "visible" : true
+    }
+  ]
+}

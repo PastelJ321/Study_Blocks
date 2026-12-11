@@ -1,0 +1,115 @@
+[
+  {
+    "kind": "app",
+    "path": "build/StudyBlocks.app",
+    "bytes": 10639721,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "e9745ea57a72e3fb676e2ef3cbca5e5261a616f7072b0fae89f15663099aec94",
+    "source": "not embedded"
+  },
+  {
+    "kind": "zip",
+    "path": "build/StudyBlocks-macOS.zip",
+    "bytes": 2266431,
+    "version": "1.1.1",
+    "build": "3",
+    "sha256": "1c445da0694ee3f0c19f95922f542a1494fe320cc7ee091b2140301269815492"
+  },
+  {
+    "kind": "zip",
+    "path": "build/Journey/StudyBlocks-Journey-Review.zip",
+    "bytes": 23055967,
+    "version": "1.1.1",
+    "build": "3",
+    "sha256": "347310adc8ec84c151c0dee5212b71de72408ea57baf112141864c8dd5efb61e"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/RefinementRelease/Build/Products/Release/StudyBlocks.app",
+    "bytes": 54230937,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "59a656b03b68d9b63468fb285698ee280d79e9d2840e2c0029d48fd260fe0280",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/RefinementDerivedData/Build/Products/Debug/StudyBlocks.app",
+    "bytes": 51210227,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "173ef1b9c451eafa0fbb9ef549945cfdc7748b1c315a47750ff555c33ad5d465",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/ReleaseDerivedData/Build/Products/Release/StudyBlocks.app",
+    "bytes": 33635193,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "a56885567f9eed13712791e96bdbb976b62471f8e723dfaaeb1b0a811151d9c3",
+    "source": "not embedded"
+  },
+  {
+    "kind": "zip",
+    "path": "build/Journey/Refinement/StudyBlocks-Journey-Refinement.zip",
+    "bytes": 42052617,
+    "version": "1.1.1",
+    "build": "3",
+    "sha256": "2a13f02dc06f6f3f344b30c54a22d666aa9e7d5efdb164f4f6bb861fd9d628ed"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/Refinement/Review/StudyBlocks.app",
+    "bytes": 54230937,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "59a656b03b68d9b63468fb285698ee280d79e9d2840e2c0029d48fd260fe0280",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/Review/StudyBlocks.app",
+    "bytes": 33635193,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "a56885567f9eed13712791e96bdbb976b62471f8e723dfaaeb1b0a811151d9c3",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/Journey/DerivedData/Build/Products/Debug/StudyBlocks.app",
+    "bytes": 42227839,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "ac3fa8f2158d363aba418b85702564bc038890b9681bd443e9ad9c83326da518",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/UIRefinement/DerivedData/Build/Products/Debug/StudyBlocks.app",
+    "bytes": 17197167,
+    "version": "1.1.0",
+    "build": "2",
+    "binarySHA256": "f6fd9f82219a326447073c390bafa2d2d2b9a99acc573b6788cd5ebd43f4fb43",
+    "source": "not embedded"
+  },
+  {
+    "kind": "app",
+    "path": "build/DerivedData/Build/Products/Release/StudyBlocks.app",
+    "bytes": 10639721,
+    "version": "1.1.1",
+    "build": "3",
+    "binarySHA256": "e9745ea57a72e3fb676e2ef3cbca5e5261a616f7072b0fae89f15663099aec94",
+    "source": "not embedded"
+  },
+  {
+    "kind": "zip",
+    "path": "Downloads/StudyBlocks-macOS.zip",
+    "bytes": 2266431,
+    "version": "1.1.1",
+    "build": "3",
+    "sha256": "1c445da0694ee3f0c19f95922f542a1494fe320cc7ee091b2140301269815492"
+  }
+]

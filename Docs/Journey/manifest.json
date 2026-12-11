@@ -1,0 +1,289 @@
+[
+  {
+    "asset": "ArtCabinBullet",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinBullet.imageset/ArtCabinBullet.png",
+    "tool": "built-in ImageGen",
+    "sha256": "47764cf96d655d406f910a4298c6b99bc88e9ce1f343b9421751884bca4ecde0",
+    "bytes": 2201119
+  },
+  {
+    "asset": "ArtCabinExpress",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinExpress.imageset/ArtCabinExpress.png",
+    "tool": "built-in ImageGen",
+    "sha256": "48c5a66ed5fa3e4beb4131a91259f6622dd4a7f18e1f79a4a44e6add53070cbd",
+    "bytes": 2358967
+  },
+  {
+    "asset": "ArtCabinFerry",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinFerry.imageset/ArtCabinFerry.png",
+    "tool": "built-in ImageGen",
+    "sha256": "85761460a7dfd858302f3830d17beb331b36fb869232d45125e306b26e0c4430",
+    "bytes": 2331364
+  },
+  {
+    "asset": "ArtCabinLiner",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinLiner.imageset/ArtCabinLiner.png",
+    "tool": "built-in ImageGen",
+    "sha256": "19d94827f2b57891ac3a50e3f36502dc11be3d8d08ce3e824fc82e9a79cd53d9",
+    "bytes": 2975528
+  },
+  {
+    "asset": "ArtCabinPassenger",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinPassenger.imageset/ArtCabinPassenger.png",
+    "tool": "built-in ImageGen",
+    "sha256": "b861256e9cafb8a9a06732f61a44eef7a716fa2431acfbcaec5002f88be50ca8",
+    "bytes": 2592306
+  },
+  {
+    "asset": "ArtCabinSail",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinSail.imageset/ArtCabinSail.png",
+    "tool": "built-in ImageGen",
+    "sha256": "6c0773f704bd5e4702923860bc683b1f797f2e947a98814668ee5f3c3a6b8157",
+    "bytes": 3073781
+  },
+  {
+    "asset": "ArtCabinSteam",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinSteam.imageset/ArtCabinSteam.png",
+    "tool": "built-in ImageGen",
+    "sha256": "5d160f9681810c31b1b056f9769c104e6286d976ca30a97e37e4a56d8b3513ea",
+    "bytes": 2703992
+  },
+  {
+    "asset": "ArtCabinYacht",
+    "file": "StudyBlocks/Assets.xcassets/ArtCabinYacht.imageset/ArtCabinYacht.png",
+    "tool": "built-in ImageGen",
+    "sha256": "7780b881862f11a3221843c6591d4a4d614e6cfbe2e2420e1fc34c0b40e3fb23",
+    "bytes": 2361499
+  },
+  {
+    "asset": "ArtDeckFerry",
+    "file": "StudyBlocks/Assets.xcassets/ArtDeckFerry.imageset/ArtDeckFerry.png",
+    "tool": "built-in ImageGen",
+    "sha256": "58e80624361cac484a870ab66462332f477b3c673c100f4f5385bc8ef6e9a46f",
+    "bytes": 1489982
+  },
+  {
+    "asset": "ArtDeckSail",
+    "file": "StudyBlocks/Assets.xcassets/ArtDeckSail.imageset/ArtDeckSail.png",
+    "tool": "built-in ImageGen",
+    "sha256": "ed2b7283356560a9ce8e6c5d0e2e992be2ec843e63a8d81d68d2e8e885d1f783",
+    "bytes": 2282878
+  },
+  {
+    "asset": "ArtForwardBallast",
+    "file": "StudyBlocks/Assets.xcassets/ArtForwardBallast.imageset/ArtForwardBallast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "ae764c0a683dc367aa26e34ddcfd4555fdb199b2094330df8b5b3bc187379b16",
+    "bytes": 3130036
+  },
+  {
+    "asset": "ArtForwardSeacoast",
+    "file": "StudyBlocks/Assets.xcassets/ArtForwardSeacoast.imageset/ArtForwardSeacoast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "f8f194f39db49cc6de860a4538e99b898c44243027b0252a7d4bcbe6377a46ad",
+    "bytes": 3543984
+  },
+  {
+    "asset": "ArtForwardValley",
+    "file": "StudyBlocks/Assets.xcassets/ArtForwardValley.imageset/ArtForwardValley.png",
+    "tool": "built-in ImageGen",
+    "sha256": "cb99de4f4a06ed86f0ff95b96d941a2ade9257a6afa69a5bfaf641eb229b5839",
+    "bytes": 3270858
+  },
+  {
+    "asset": "ArtNightCoast",
+    "file": "StudyBlocks/Assets.xcassets/ArtNightCoast.imageset/ArtNightCoast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "a01076e6c7216415f8d14cfa3d867ed0ceb72d45935338dfbc4119e65bd14af1",
+    "bytes": 2295564
+  },
+  {
+    "asset": "ArtNightRail",
+    "file": "StudyBlocks/Assets.xcassets/ArtNightRail.imageset/ArtNightRail.png",
+    "tool": "built-in ImageGen",
+    "sha256": "f245507a2d15905418cf23c8bd7c799d4ca7393f9663d093ce9b3035f66178d2",
+    "bytes": 2569817
+  },
+  {
+    "asset": "ArtRailbed",
+    "file": "StudyBlocks/Assets.xcassets/ArtRailbed.imageset/ArtRailbed.png",
+    "tool": "built-in ImageGen",
+    "sha256": "a1844991bdae0305b222e55c4a03c9a55479623526f312f449fc92b5f16bc20b",
+    "bytes": 1940711
+  },
+  {
+    "asset": "ArtStation",
+    "file": "StudyBlocks/Assets.xcassets/ArtStation.imageset/ArtStation.png",
+    "tool": "built-in ImageGen",
+    "sha256": "d786d2cac229c01457437e6f98e6365b20d06390d636517164ca120f4c2f9053",
+    "bytes": 2154485
+  },
+  {
+    "asset": "ArtSteam",
+    "file": "StudyBlocks/Assets.xcassets/ArtSteam.imageset/ArtSteam.png",
+    "tool": "built-in ImageGen",
+    "sha256": "d8d7291945c1ac7729725578abd6cb7fc29d3f20c842eeaa8b59c9f250205a2a",
+    "bytes": 1880770
+  },
+  {
+    "asset": "ArtTunnelPortal",
+    "file": "StudyBlocks/Assets.xcassets/ArtTunnelPortal.imageset/ArtTunnelPortal.png",
+    "tool": "built-in ImageGen",
+    "sha256": "fddbdf718b47cff51958ec73c4fef2a44dc682b7dcd6953afcab60c2c2452213",
+    "bytes": 2946914
+  },
+  {
+    "asset": "ArtWake",
+    "file": "StudyBlocks/Assets.xcassets/ArtWake.imageset/ArtWake.png",
+    "tool": "built-in ImageGen",
+    "sha256": "3bcc5f7197066c6ca4c70abb68d586546d6c880da0318d358f315880e017be82",
+    "bytes": 834744
+  },
+  {
+    "asset": "ArtWideAlpine",
+    "file": "StudyBlocks/Assets.xcassets/ArtWideAlpine.imageset/ArtWideAlpine.png",
+    "tool": "built-in ImageGen",
+    "sha256": "dd68b4ef213a77daba6e6e4898b145216c77a3154c0ce6ba54b712be06fa1e0e",
+    "bytes": 3253120
+  },
+  {
+    "asset": "ArtWideCoast",
+    "file": "StudyBlocks/Assets.xcassets/ArtWideCoast.imageset/ArtWideCoast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "12b67743aaa33371971f0a9c6a9c142b64b2897dd6bfe5d5475cc8b4c2ced446",
+    "bytes": 3190950
+  },
+  {
+    "asset": "ArtWidePastoral",
+    "file": "StudyBlocks/Assets.xcassets/ArtWidePastoral.imageset/ArtWidePastoral.png",
+    "tool": "built-in ImageGen",
+    "sha256": "387ea33da7c70728ad8977d8750c962de8163b897123423376a555ae994aa2c4",
+    "bytes": 3064651
+  },
+  {
+    "asset": "ArtWideSea",
+    "file": "StudyBlocks/Assets.xcassets/ArtWideSea.imageset/ArtWideSea.png",
+    "tool": "built-in ImageGen",
+    "sha256": "ef4fdcaf19d99718eebe0287d95c2d203f3549e2748ae9e9a592a195a224867a",
+    "bytes": 2748188
+  },
+  {
+    "asset": "JourneyAlpine",
+    "file": "StudyBlocks/Assets.xcassets/JourneyAlpine.imageset/JourneyAlpine.png",
+    "tool": "built-in ImageGen",
+    "sha256": "37335da73e1de03ef1132b1aedb84f3d732e4c939800fdc0c4eae20c31f76a17",
+    "bytes": 3348007
+  },
+  {
+    "asset": "JourneyAtlasMap",
+    "file": "StudyBlocks/Assets.xcassets/JourneyAtlasMap.imageset/JourneyAtlasMap.png",
+    "tool": "built-in ImageGen",
+    "sha256": "e86abd9f08ba53a58086c53bc2682f5a4661008b2803bed33cdb339443153de7",
+    "bytes": 3432147
+  },
+  {
+    "asset": "JourneyBridge",
+    "file": "StudyBlocks/Assets.xcassets/JourneyBridge.imageset/JourneyBridge.png",
+    "tool": "built-in ImageGen",
+    "sha256": "237fd459bd75465a19582d23c62eca46529d2170a582e27f191a5f35bd5448d8",
+    "bytes": 1557309
+  },
+  {
+    "asset": "JourneyCoast",
+    "file": "StudyBlocks/Assets.xcassets/JourneyCoast.imageset/JourneyCoast.png",
+    "tool": "built-in ImageGen",
+    "sha256": "b1601f5cd04600581f88ba6295feda3b3c188e7224fbeef368e6e3cf629f6eb3",
+    "bytes": 2359534
+  },
+  {
+    "asset": "JourneyDeck",
+    "file": "StudyBlocks/Assets.xcassets/JourneyDeck.imageset/JourneyDeck.png",
+    "tool": "built-in ImageGen",
+    "sha256": "0c581c9098deedba5a633510072962d9082e8a57c163becd766e134e5ceb81fb",
+    "bytes": 1118938
+  },
+  {
+    "asset": "JourneyForest",
+    "file": "StudyBlocks/Assets.xcassets/JourneyForest.imageset/JourneyForest.png",
+    "tool": "built-in ImageGen",
+    "sha256": "d0db0a7ad5efd4d5b4c515d2432e515920a605185616bf17631028e1be7ea27f",
+    "bytes": 1712926
+  },
+  {
+    "asset": "JourneyHarbor",
+    "file": "StudyBlocks/Assets.xcassets/JourneyHarbor.imageset/JourneyHarbor.png",
+    "tool": "built-in ImageGen",
+    "sha256": "1ab2d6599d0a676fd8fa23592bd6da6db35b995b4d549b5fd803c569cad01c77",
+    "bytes": 2890351
+  },
+  {
+    "asset": "JourneyHorizon",
+    "file": "StudyBlocks/Assets.xcassets/JourneyHorizon.imageset/JourneyHorizon.png",
+    "tool": "built-in ImageGen",
+    "sha256": "fb00d59c6b615e333443fe12c0e651ebd6c4b797b916be16f3dc125306074e20",
+    "bytes": 2115534
+  },
+  {
+    "asset": "JourneyIslands",
+    "file": "StudyBlocks/Assets.xcassets/JourneyIslands.imageset/JourneyIslands.png",
+    "tool": "built-in ImageGen",
+    "sha256": "d6db2efbfec6add16563de21943348bf7a67277fbd956ef753f273f605d61e32",
+    "bytes": 2349045
+  },
+  {
+    "asset": "JourneyLighthouse",
+    "file": "StudyBlocks/Assets.xcassets/JourneyLighthouse.imageset/JourneyLighthouse.png",
+    "tool": "built-in ImageGen",
+    "sha256": "5a1e4374b4680394435b1d6ceb5c1dcf18c3929d44005ebcb0f7380aa092aadd",
+    "bytes": 2285610
+  },
+  {
+    "asset": "JourneyMeadow",
+    "file": "StudyBlocks/Assets.xcassets/JourneyMeadow.imageset/JourneyMeadow.png",
+    "tool": "built-in ImageGen",
+    "sha256": "6ebc4eaa9b9070533263ab5f52fe81bdfc4430dd6ac10169ed9eb12a1b4c864d",
+    "bytes": 2763612
+  },
+  {
+    "asset": "JourneyNearTrees",
+    "file": "StudyBlocks/Assets.xcassets/JourneyNearTrees.imageset/JourneyNearTrees.png",
+    "tool": "built-in ImageGen",
+    "sha256": "309d753d3cebc85a545f079692beb31b9cfe03933c10fabd6fdef550d14f4bb9",
+    "bytes": 2079836
+  },
+  {
+    "asset": "JourneyNight",
+    "file": "StudyBlocks/Assets.xcassets/JourneyNight.imageset/JourneyNight.png",
+    "tool": "built-in ImageGen",
+    "sha256": "108e74e8e78cd54eb3c0e83251ea97d563a0e6ce56d06fe52e285a9c025d7507",
+    "bytes": 2046227
+  },
+  {
+    "asset": "JourneyOcean",
+    "file": "StudyBlocks/Assets.xcassets/JourneyOcean.imageset/JourneyOcean.png",
+    "tool": "built-in ImageGen",
+    "sha256": "6486131f01e1ee6eccfba02336cd420ed47b6023da214669bbb4b6f47a5da9b7",
+    "bytes": 2435772
+  },
+  {
+    "asset": "JourneyShips",
+    "file": "StudyBlocks/Assets.xcassets/JourneyShips.imageset/JourneyShips.png",
+    "tool": "built-in ImageGen",
+    "sha256": "e74cb1bbbdb0af5298f4573a782a35ccafa078ba05e847a57d51bc368c706645",
+    "bytes": 2306004
+  },
+  {
+    "asset": "JourneySmallDeck",
+    "file": "StudyBlocks/Assets.xcassets/JourneySmallDeck.imageset/JourneySmallDeck.png",
+    "tool": "built-in ImageGen",
+    "sha256": "4df46050a12f54605b2b98b08d4dc44006423e18d4d9b1b3bfa4a128c982b2cc",
+    "bytes": 1042546
+  },
+  {
+    "asset": "JourneyTrains",
+    "file": "StudyBlocks/Assets.xcassets/JourneyTrains.imageset/JourneyTrains.png",
+    "tool": "built-in ImageGen",
+    "sha256": "156693a34b984731878db345b6a05535bc3ad65c64fec99437fb4adfdc6b4cd4",
+    "bytes": 2708687
+  }
+]

@@ -1,7 +1,9 @@
 # Study Blocks (공부 블록)
 
-Study Blocks(공부 블록)는 시간표나 타이머 대신 **학습량과 진도**를 중심으로 공부를 관리하는 macOS 전용 학습 플래너입니다.
+Study Blocks(공부 블록)는 **학습량과 진도**를 중심으로 공부를 관리하는 macOS 전용 학습 플래너입니다.
 SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 서버나 계정 연동 없이 모든 데이터를 사용자의 Mac에 로컬로 저장합니다.
+
+현재 브랜치는 **2D Journey 확장 개발판**입니다. 기존 1.1 정식 Release와 다운로드 ZIP은 그대로 두며, 여행 기능은 [JOURNEY.md](JOURNEY.md), UI·아트 개편은 [Overhaul](Docs/Journey/Overhaul/README.md), 자동 시간·날씨·풍경과 성능 검수는 [Living World](Docs/Journey/LivingWorld/README.md)를 참고하세요.
 
 ![오늘 화면 (라이트 모드)](Docs/Screenshots/today-light.png)
 
@@ -85,7 +87,7 @@ SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 
 | --- | --- |
 | `⌘N` | 상세 학습 블록 추가 |
 | `⇧⌘N` | 새 강좌 등록 |
-| `⌘1` ~ `⌘4` | 오늘 · 강좌 · 계획 · 기록 화면 이동 |
+| `⌘1` ~ `⌘5` | 오늘 · 강좌 · 계획 · 기록 · 여행 화면 이동 |
 | `⌘T` | 오늘 날짜 및 오늘 화면으로 이동 |
 | `⌘Z` | 마지막 완료 상태 변경 또는 날짜 이동 취소 |
 | `⌘,` | 설정 및 백업 창 열기 |
@@ -100,13 +102,13 @@ SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 
   ```text
   ~/Library/Application Support/com.pastelj.studyblocks/Study.store
   ```
-- 앱 파일을 다른 폴더로 옮기거나 1.0.0에서 1.1로 업데이트해도 동일한 저장소 경로와 스키마(`StudySchemaV1`)를 사용하므로 기존 데이터가 그대로 유지됩니다.
+- 앱 파일을 다른 폴더로 옮기거나 1.0.0에서 1.1로 업데이트해도 동일한 저장소 경로를 사용합니다. 이 개발판은 기존 `StudySchemaV1` 학습 데이터를 V2·V3·V4 스키마로 마이그레이션합니다. 자동 시간과 날씨는 V4 여정 payload의 선택적 메타데이터로 저장합니다.
 - 날짜 계산은 시스템 시간대와 무관하게 **한국 표준시(`Asia/Seoul`)** 및 **월요일 시작 주간**을 기준으로 동작합니다.
 - 인강 완료 여부는 `LessonCompletion`(강좌 ID + 강의 번호)을 단일 기준으로 삼아 모든 화면의 상태가 일치하도록 유지합니다. 처음 강좌를 등록할 때 입력한 기존 완료 강의 수는 `isInitial`로 구분되어 오늘이나 이번 주의 신규 학습량 통계에 중복 합산되지 않습니다.
 
 ### JSON 백업 및 복원
 - **설정(`⌘,`)** 또는 상단 메뉴의 **파일 → JSON 백업 내보내기 / 가져오기**에서 전체 데이터를 JSON 파일로 관리할 수 있습니다.
-- 백업 파일에는 강좌, 강의 완료 이력, 학습 블록, 주간 목표, 반복 규칙, 변경 내역이 모두 포함됩니다.
+- 백업 파일에는 강좌, 강의 완료 이력, 학습 블록, 주간 목표, 반복 규칙, 변경 내역과 과목별 집중·여정 기록이 모두 포함됩니다.
 - **백업 가져오기(복원)** 실행 시 파일 크기(최대 20MB), 레코드 수(최대 100,000개), 버전, ID 중복, 참조 무결성을 먼저 검사합니다.
 - 복원 확인 후에는 기존 데이터를 `~/Library/Application Support/com.pastelj.studyblocks/Backups/before-restore-<UUID>.json`에 먼저 자동 백업한 뒤 데이터를 교체하며, 저장 중 오류가 발생하면 변경 전체를 롤백합니다.
 - SQLite 기반 저장소 파일을 직접 복사할 때는 반드시 앱을 종료한 상태에서 `Study.store`, `Study.store-wal`, `Study.store-shm` 세 파일을 함께 복사해야 합니다.
@@ -120,7 +122,7 @@ SwiftUI와 SwiftData로 작성된 네이티브 애플리케이션이며, 외부 
 - Xcode 16 이상 (Command Line Tools 포함)
 
 ### 터미널에서 테스트 실행
-SwiftData 인메모리/디스크 단위 테스트(17개 XCTest)와 별도 프로세스 간 영구 저장 검증(`PersistenceProbe`)을 실행합니다.
+SwiftData 인메모리/디스크 단위 테스트와 새 여정 테스트와 별도 프로세스 간 영구 저장 검증(`PersistenceProbe`)을 실행합니다.
 ```zsh
 ./Tools/test.sh
 ```
@@ -131,8 +133,12 @@ Apple Silicon(`arm64`)과 Intel(`x86_64`)을 모두 지원하는 Universal 바�
 ./Tools/build.sh
 ```
 빌드가 완료되면 다음 경로에 산출물이 생성됩니다.
-- 실행 앱: `build/StudyBlocks.app`
-- 배포 패키지: `build/StudyBlocks-macOS.zip` (및 `Downloads/StudyBlocks-macOS.zip`)
+- 실행 앱: `dist/StudyBlocks.app`
+- 배포 패키지: `dist/StudyBlocks-macOS.zip`
+- 소스·서명·아키텍처: `dist/build-info.json`
+- 무결성: `dist/SHA256SUMS.txt`
+
+빌드 실패 시 직전 `dist`는 보존됩니다. Downloads ZIP은 이전 정식 배포본이며 자동 갱신하지 않습니다. 내부 빌드는 `build/DerivedData`, 검증 파일은 `build/QA`에만 생성합니다. 개발판의 소스 커밋은 설정 → 앱 정보에서 확인할 수 있습니다.
 
 ### Xcode에서 열기
 `StudyBlocks.xcodeproj` 파일을 Xcode로 열고 `StudyBlocks` 스킴을 선택한 뒤 `Run(⌘R)`을 실행합니다.

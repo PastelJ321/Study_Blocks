@@ -1,0 +1,10 @@
+{
+  "retiredAssets": [
+    "JourneyWindow",
+    "JourneyModernWindow",
+    "JourneyPorthole",
+    "JourneyForward",
+    "JourneyForwardCoast"
+  ],
+  "reason": "Old flat window overlays and baked forward-track scenes are replaced by masked interiors and independent painted perspective layers. Original files remain in Git history."
+}

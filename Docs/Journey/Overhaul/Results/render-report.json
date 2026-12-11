@@ -1,0 +1,194 @@
+[
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.50778045831248164,
+    "nodes" : 1,
+    "vehicle" : "express"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.15095420833677053,
+    "nodes" : 1,
+    "vehicle" : "express"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.13335233321413398,
+    "nodes" : 1,
+    "vehicle" : "express"
+  },
+  {
+    "camera" : "forward",
+    "captureSeconds" : 0.30517175002023578,
+    "nodes" : 1,
+    "vehicle" : "express"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.12865620828233659,
+    "nodes" : 1,
+    "vehicle" : "bullet"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.10583179164677858,
+    "nodes" : 1,
+    "vehicle" : "bullet"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.10247699986211956,
+    "nodes" : 1,
+    "vehicle" : "bullet"
+  },
+  {
+    "camera" : "forward",
+    "captureSeconds" : 0.10907300002872944,
+    "nodes" : 1,
+    "vehicle" : "bullet"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.13377741677686572,
+    "nodes" : 1,
+    "vehicle" : "passenger"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.10599366668611765,
+    "nodes" : 1,
+    "vehicle" : "passenger"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.10336837498471141,
+    "nodes" : 1,
+    "vehicle" : "passenger"
+  },
+  {
+    "camera" : "forward",
+    "captureSeconds" : 0.10551966680213809,
+    "nodes" : 1,
+    "vehicle" : "passenger"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.13278337498195469,
+    "nodes" : 1,
+    "vehicle" : "steam"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.13112433324567974,
+    "nodes" : 1,
+    "vehicle" : "steam"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.1073872500564903,
+    "nodes" : 1,
+    "vehicle" : "steam"
+  },
+  {
+    "camera" : "forward",
+    "captureSeconds" : 0.10416795848868787,
+    "nodes" : 1,
+    "vehicle" : "steam"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.32458400004543364,
+    "nodes" : 1,
+    "vehicle" : "yacht"
+  },
+  {
+    "camera" : "deck",
+    "captureSeconds" : 0.12118070852011442,
+    "nodes" : 1,
+    "vehicle" : "yacht"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.27274183346889913,
+    "nodes" : 1,
+    "vehicle" : "yacht"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.12708358326926827,
+    "nodes" : 1,
+    "vehicle" : "yacht"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.12120554153807461,
+    "nodes" : 1,
+    "vehicle" : "sailboat"
+  },
+  {
+    "camera" : "deck",
+    "captureSeconds" : 0.11841233330778778,
+    "nodes" : 1,
+    "vehicle" : "sailboat"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.094842041609808803,
+    "nodes" : 1,
+    "vehicle" : "sailboat"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.098241666797548532,
+    "nodes" : 1,
+    "vehicle" : "sailboat"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.13549654162488878,
+    "nodes" : 1,
+    "vehicle" : "ferry"
+  },
+  {
+    "camera" : "deck",
+    "captureSeconds" : 0.12003750004805624,
+    "nodes" : 1,
+    "vehicle" : "ferry"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.096789666684344411,
+    "nodes" : 1,
+    "vehicle" : "ferry"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.099877041531726718,
+    "nodes" : 1,
+    "vehicle" : "ferry"
+  },
+  {
+    "camera" : "window",
+    "captureSeconds" : 0.13570279162377119,
+    "nodes" : 1,
+    "vehicle" : "liner"
+  },
+  {
+    "camera" : "deck",
+    "captureSeconds" : 0.11947516654618084,
+    "nodes" : 1,
+    "vehicle" : "liner"
+  },
+  {
+    "camera" : "follow",
+    "captureSeconds" : 0.098577458411455154,
+    "nodes" : 1,
+    "vehicle" : "liner"
+  },
+  {
+    "camera" : "wide",
+    "captureSeconds" : 0.10168570815585554,
+    "nodes" : 1,
+    "vehicle" : "liner"
+  }
+]

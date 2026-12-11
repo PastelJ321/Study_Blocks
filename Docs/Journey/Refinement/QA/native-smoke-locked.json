@@ -1,0 +1,44 @@
+{
+  "animatedBeforePause" : false,
+  "blocksUnchanged" : true,
+  "cameraTransitionApplied" : false,
+  "elapsed" : 24.515613500028849,
+  "elapsedWhileHidden" : 18.407370666740462,
+  "error" : "",
+  "finishedOnce" : true,
+  "finishedState" : "finished",
+  "frames" : [
+    1,
+    1,
+    1
+  ],
+  "hiddenFramesStopped" : true,
+  "idleTransferStarts" : true,
+  "idleTransferUsesBoatRoute" : true,
+  "inactiveClockContinues" : true,
+  "initialSceneConfigured" : true,
+  "initialViewState" : [
+    {
+      "appHidden" : false,
+      "paused" : true,
+      "scenePaused" : true,
+      "size" : "{916, 300}",
+      "visible" : true
+    },
+    {
+      "appHidden" : false,
+      "paused" : true,
+      "scenePaused" : true,
+      "size" : "{1100, 700}",
+      "visible" : true
+    }
+  ],
+  "miniSameSession" : true,
+  "pauseStable" : true,
+  "saveFailurePauses" : true,
+  "saveRetryRecovers" : true,
+  "selectionContinuous" : true,
+  "sessionID" : "4B1D1D74-9170-4804-9E04-BA8EF0C48CE2",
+  "subjectSaved" : true,
+  "transferRecorded" : true
+}

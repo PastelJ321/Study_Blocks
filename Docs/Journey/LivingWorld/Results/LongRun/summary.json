@@ -1,0 +1,11 @@
+{
+  "wallSeconds": 1568.8827705832664,
+  "activeSampleSeconds": 240.66729454160668,
+  "activeRows": 4,
+  "meanActiveRowCPUPercent": 10.352717714167538,
+  "maxObservedRSSMiB": 166.625,
+  "maxObservedFootprintMiB": 176.2823944091797,
+  "processPeakRSSMiB": 248.5,
+  "source": "intermediate WIP before final pinned-weather/static-frame fixes; embedded source unrecorded",
+  "meaning": "Active samples contain >10 callbacks/s; not an uninterrupted active run."
+}

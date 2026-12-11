@@ -1,0 +1,122 @@
+[
+  {
+    "contactY" : 0.06640625,
+    "cropHeight" : 0.25,
+    "cropTop" : 0,
+    "id" : "express",
+    "opaqueBounds" : [
+      0.029296875,
+      0.06640625,
+      0.93880208333333337,
+      0.734375
+    ],
+    "source" : "JourneyTrains",
+    "sourceHeight" : 256,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.12109375,
+    "cropHeight" : 0.25,
+    "cropTop" : 0.25,
+    "id" : "bullet",
+    "opaqueBounds" : [
+      0.031901041666666664,
+      0.12109375,
+      0.94010416666666663,
+      0.68359375
+    ],
+    "source" : "JourneyTrains",
+    "sourceHeight" : 256,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.125,
+    "cropHeight" : 0.25,
+    "cropTop" : 0.5,
+    "id" : "passenger",
+    "opaqueBounds" : [
+      0.026041666666666668,
+      0.125,
+      0.939453125,
+      0.765625
+    ],
+    "source" : "JourneyTrains",
+    "sourceHeight" : 256,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.09765625,
+    "cropHeight" : 0.25,
+    "cropTop" : 0.75,
+    "id" : "steam",
+    "opaqueBounds" : [
+      0.021484375,
+      0.09765625,
+      0.95703125,
+      0.8359375
+    ],
+    "source" : "JourneyTrains",
+    "sourceHeight" : 256,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0,
+    "cropHeight" : 0.25,
+    "cropTop" : 0,
+    "id" : "yacht",
+    "opaqueBounds" : [
+      0.34244791666666669,
+      0,
+      0.30078125,
+      0.9765625
+    ],
+    "source" : "JourneyShips",
+    "sourceHeight" : 256,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.011278195488721804,
+    "cropHeight" : 0.26000000000000001,
+    "cropTop" : 0.26000000000000001,
+    "id" : "sailboat",
+    "opaqueBounds" : [
+      0.25390625,
+      0.011278195488721804,
+      0.505859375,
+      0.96992481203007519
+    ],
+    "source" : "JourneyShips",
+    "sourceHeight" : 266,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.033898305084745763,
+    "cropHeight" : 0.23000000000000001,
+    "cropTop" : 0.52500000000000002,
+    "id" : "ferry",
+    "opaqueBounds" : [
+      0.12890625,
+      0.033898305084745763,
+      0.74544270833333337,
+      0.94491525423728817
+    ],
+    "source" : "JourneyShips",
+    "sourceHeight" : 236,
+    "sourceWidth" : 1536
+  },
+  {
+    "contactY" : 0.04065040650406504,
+    "cropHeight" : 0.23999999999999999,
+    "cropTop" : 0.76000000000000001,
+    "id" : "liner",
+    "opaqueBounds" : [
+      0.016927083333333332,
+      0.04065040650406504,
+      0.970703125,
+      0.95121951219512191
+    ],
+    "source" : "JourneyShips",
+    "sourceHeight" : 246,
+    "sourceWidth" : 1536
+  }
+]

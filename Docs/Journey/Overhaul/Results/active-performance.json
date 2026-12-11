@@ -1,0 +1,78 @@
+[
+  {
+    "focusSecondsAdded" : 20.999134708428755,
+    "frames" : 1115,
+    "observedCallbacksPerSecond" : 53.980194545712493,
+    "peakRSSMiB" : 221.9375,
+    "processCPUPercent" : 10.902024058828124,
+    "seconds" : 20.655723999952897,
+    "stage" : "visible-follow",
+    "windows" : [
+      {
+        "paused" : false,
+        "visible" : true
+      },
+      {
+        "paused" : false,
+        "visible" : true
+      }
+    ]
+  },
+  {
+    "focusSecondsAdded" : 20.000753874890506,
+    "frames" : 1060,
+    "observedCallbacksPerSecond" : 52.82496777084981,
+    "peakRSSMiB" : 221.9375,
+    "processCPUPercent" : 11.07413654070549,
+    "seconds" : 20.066268750000745,
+    "stage" : "visible-cabin",
+    "windows" : [
+      {
+        "paused" : false,
+        "visible" : true
+      },
+      {
+        "paused" : false,
+        "visible" : true
+      }
+    ]
+  },
+  {
+    "focusSecondsAdded" : 15.000157208414748,
+    "frames" : 468,
+    "observedCallbacksPerSecond" : 31.062849666849043,
+    "peakRSSMiB" : 221.9375,
+    "processCPUPercent" : 7.9896171540330911,
+    "seconds" : 15.066228791605681,
+    "stage" : "low-power",
+    "windows" : [
+      {
+        "paused" : false,
+        "visible" : true
+      },
+      {
+        "paused" : false,
+        "visible" : true
+      }
+    ]
+  },
+  {
+    "focusSecondsAdded" : 4.9999694167636335,
+    "frames" : 0,
+    "observedCallbacksPerSecond" : 0,
+    "peakRSSMiB" : 221.9375,
+    "processCPUPercent" : 4.0456417683807633,
+    "seconds" : 5.2991592502221465,
+    "stage" : "hidden",
+    "windows" : [
+      {
+        "paused" : true,
+        "visible" : false
+      },
+      {
+        "paused" : true,
+        "visible" : false
+      }
+    ]
+  }
+]

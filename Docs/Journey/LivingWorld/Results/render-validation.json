@@ -1,0 +1,15 @@
+{
+  "caseCount" : 21,
+  "catalogRenderCount" : 27,
+  "estimatedCacheMiB" : 63.66845703125,
+  "fallbackDiagnosticsClearable" : true,
+  "lightingWeatherRebuilds" : 0,
+  "lightingWeatherSamples" : 80,
+  "microSeedRebuilds" : 0,
+  "missingAssets" : [
+
+  ],
+  "safeMissingArtFallback" : true,
+  "textures" : 29,
+  "variantCount" : 27
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ArtWidePastoral",
+    "prompt": "Use case: illustration-story. Final 2D environment painting for a native cinematic railway game, wide 16:10. Elevated landscape view over a broad green agricultural plain, winding turquoise river and distant lake, poplar rows, soft layered foothills, small terracotta-roof farming village, luminous warm ivory sky. One very thin absolutely horizontal double railway on a low grassy embankment crosses the open right two-thirds of the image at 63.5 percent down from the top. Railway continuous level, no train, no vehicles. Beautiful restrained painterly animation-film background, crafted brushwork, believable scale, atmospheric depth, cool forest greens and warm ochre fields. No text, no logos, no UI. Not 3D. Railway is a tiny part of the broad landscape.",
+    "source": "exec-2d0b7a9f-8131-4cb6-9f3d-0427ad32708a.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtWidePastoral.imageset/ArtWidePastoral.png"
+  },
+  {
+    "name": "ArtForwardBallast",
+    "prompt": "Use case: illustration-story. Production 2D texture for railway track projected into forward perspective by a renderer. Strict orthographic TOP-DOWN view of one straight railway track running vertically from top to bottom. Parallel steel rails at x 35 and 65 percent, regularly spaced wooden sleepers, realistic metal fixings, muted grey-brown crushed stone ballast, weeds and moss along outer edges. Seamless vertical continuation at upper and lower edges. Entire image filled with railway ground, no sky, horizon, train or buildings. Hand painted cinematic animation-film style with detailed tactile brushwork, soft daylight, understated forest palette. Tall portrait 2:3. No text, no logo, no perspective already baked in.",
+    "source": "exec-7cab2890-e432-425f-b1a1-1a5ee75839dc.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtForwardBallast.imageset/ArtForwardBallast.png"
+  },
+  {
+    "name": "ArtDeckSail",
+    "prompt": "Use case: illustration-story. Production transparent 2D foreground layer, landscape 16:10. Observer standing on the forward deck of a classic wooden sailing ship, facing out over the bow. Hand-crafted dark honey wood planks converge towards the bow at center, carved mahogany bulwarks and thin rope stays at sides, a slender central mast rising with taut rigging, glimpses of furled cream canvas in upper corners. Deck fills bottom 30 percent and side edges; the broad central sky and horizon opening is truly transparent alpha. Sophisticated painterly animation-film background, coherent gentle daylight, detailed wood grain and brass fittings, convincing eye-level perspective. NO water, sky, landscape or people painted in. No text, logos, white background or checkerboard.",
+    "source": "exec-8b53d12b-ca86-4879-9df6-0e5f7a71db3f.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtDeckSail.imageset/ArtDeckSail.png"
+  },
+  {
+    "name": "ArtDeckFerry",
+    "prompt": "Use case: illustration-story. Production transparent 2D foreground layer, landscape 16:10. Eye-level view from an elevated forward observation deck of a modern passenger ferry looking toward the bow and horizon. Clean matte ivory steel deck, muted coral structural details, teak bench partially visible on right, brushed metal railings converge toward center, white lower bow edge. Deck floor fills bottom 25 percent; side canopy supports occupy outermost edges only. Large sky and horizon opening must be genuine transparent alpha, no painted sea or sky. Detailed refined painterly animation-film art, soft daylight, coherent shadows, believable maritime proportions. Distinctly modern ferry, no sails, no funnel blocking view, no people, no text, no logos, no checkerboard.",
+    "source": "exec-d5c817d3-0f2f-4874-ada3-5e6c4ca42b94.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtDeckFerry.imageset/ArtDeckFerry.png"
+  }
+]

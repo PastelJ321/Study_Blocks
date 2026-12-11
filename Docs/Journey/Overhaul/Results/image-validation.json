@@ -1,0 +1,200 @@
+[
+  {
+    "afterPixelsSHA256" : "38c25b5984bc0fb825f3dff61544ac20041d69177399cf8584c2a7a173a71ebe",
+    "beforePixelsSHA256" : "f2969110ac7bf16c5d977bc8ec283d8f34afc979b2106ee2015a50622063186a",
+    "differentPixels" : true,
+    "file" : "plan-dark-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "9e7f5d5a8790174b6d7e8011bd3f80f0767414ea8c7c5504e96c7a394e0cc98c",
+    "beforePixelsSHA256" : "dce01562d3cc703974983885c1a4554b3b53971b6c5014575546abfe3a37cbf4",
+    "differentPixels" : true,
+    "file" : "journey-journal-light.png",
+    "height" : 800,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1040
+  },
+  {
+    "afterPixelsSHA256" : "0bc6c06ef993f477084507a2365310de847ec30f9189c0a7ed61bacec7c36510",
+    "beforePixelsSHA256" : "f570ecde64f8049dc36b38962c15a37295b9df42022dd33363074bcdf0b16ec4",
+    "differentPixels" : true,
+    "file" : "today-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1680
+  },
+  {
+    "afterPixelsSHA256" : "cdcf7db1925e5d1fc90e26499a9c392a8e64150902135809fe55d3b5ded367e4",
+    "beforePixelsSHA256" : "e88f0d9e68c594d52acce115857ec68ea09995788a43b48896b85b752c4b8b17",
+    "differentPixels" : true,
+    "file" : "journey-map-dark.png",
+    "height" : 800,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1040
+  },
+  {
+    "afterPixelsSHA256" : "4d9e9d3117faf11a10b7719fad14496c34c7955a86318d68305b26d9732ffc56",
+    "beforePixelsSHA256" : "f0229d3bb3e5b04e34a1bcc6b27902c07270191258aa077236617c3244640f1d",
+    "differentPixels" : true,
+    "file" : "courses-dark.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "b3d0a25a2780479eee4b2d835adb021a6209b2eded0eda9a29375b2b5f5322ce",
+    "beforePixelsSHA256" : "f91498e06946a18afbe7aaa9a95b74ce5fa4ce92de22fd7788a37d28c1895f46",
+    "differentPixels" : true,
+    "file" : "courses-light.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "2543c27b5cc2944d04878174e734c302265831d1297da54aaef1215dfb7d653c",
+    "beforePixelsSHA256" : "6aaa64d6f926352dda0f6cc035767eb7e9b47836fa1c06f2380508bf567e4642",
+    "differentPixels" : true,
+    "file" : "history-dark.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "7410f4fd9a0d90137d353d0ae6e6e063bbc4d420862017e30f7579903a2cd1a6",
+    "beforePixelsSHA256" : "97b77dc9800bea2338eb5c6909f1c66ec2cf974311f76bb088ad6f79b4172a95",
+    "differentPixels" : true,
+    "file" : "history-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "80a4b3b46fdfc0b67a0c90ad775df0470eec556c6254ee5f7dc4f06f6be6f242",
+    "beforePixelsSHA256" : "82697aef6d2db3cb052d9ca01a536f1c11da289203db2cda9cd64948bdefeb23",
+    "differentPixels" : true,
+    "file" : "journey-journal-dark.png",
+    "height" : 800,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1040
+  },
+  {
+    "afterPixelsSHA256" : "acb3c9e9c98f3c69035741e1060d5f1fd2b4c826893502c3d2fdb1080994218a",
+    "beforePixelsSHA256" : "7d7dea46dda5345de10056e5f2d83cdc79aabb2e95312f83c4540ee6b2bebe62",
+    "differentPixels" : true,
+    "file" : "today-light.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "f743e346b84106ceb52857bce72a98dff7decfd5ee31b3344eac364837b49b04",
+    "beforePixelsSHA256" : "0e50af7fc740470c9d3961317aaadf0e21a1ba2f730e20977fb4eb0c907c10df",
+    "differentPixels" : true,
+    "file" : "history-light.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "6a09d89036a2e41ebe63aa59999f2a5a0830f6083ad4d2f3cbcffe3f8565f2ad",
+    "beforePixelsSHA256" : "515a974402c0480abf35cfd73e42b42ae980a1d4384f214396415cacd65e8a19",
+    "differentPixels" : true,
+    "file" : "journey-map-light.png",
+    "height" : 800,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1040
+  },
+  {
+    "afterPixelsSHA256" : "ffaa6a7e620141a9c083afa4fb3e82dcee685e055c40b906304b559e0f85b76b",
+    "beforePixelsSHA256" : "fc6cfc6fe21b7963ae52cbcebb62de373b2a9c5fb0154ee1b76e1aeeb9152c54",
+    "differentPixels" : true,
+    "file" : "today-dark.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "d1e874bf0530c17ec23d094dfe341e653ebc94ff6fb232abefd8e0b333fd4c1d",
+    "beforePixelsSHA256" : "48d11fc52ab7f0162802c07091a5855852112e843becc0115d69969821ca2183",
+    "differentPixels" : true,
+    "file" : "plan-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "8583e1f87adb3fe8847253adbb9b09c6a4de51145bc0e160ca2a85d9f0f169a1",
+    "beforePixelsSHA256" : "ef0eae47cadfa5bb2a3594d2b37d0eeb2679839866950e83e6748153c2f1231a",
+    "differentPixels" : true,
+    "file" : "today-dark-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "0ad92c4c93bd1153f37c0cf92c82390e6cee14fc7fbfe7caf9d3e8b6ae4e610c",
+    "beforePixelsSHA256" : "357c0030de0ac29d194469f9d0d8d1f5f28ceb729dc6ffc2fec2cf81d32d31fa",
+    "differentPixels" : true,
+    "file" : "courses-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "c85602f6c5c3dc71120e8f297a9d5e76533972f4acbb093a21a317243dd2a233",
+    "beforePixelsSHA256" : "ed7de3d47ad280823408413c70f28b8e37c828ad22ab2e205bf1d0f6ac2f2907",
+    "differentPixels" : true,
+    "file" : "plan-dark.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "78b9b49f0c7dcc086cdb3106cfd193cb8cdb8eb2e820b392776d625627d32466",
+    "beforePixelsSHA256" : "7595bb5a86302ab9b48c16714afaa148745e0522084602eb178048233fe28b1f",
+    "differentPixels" : true,
+    "file" : "plan-light.png",
+    "height" : 1600,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 2360
+  },
+  {
+    "afterPixelsSHA256" : "809f574abe51449f2f6961ea12dc37bff4d42773acc20acc850d08081e62ebb3",
+    "beforePixelsSHA256" : "efb5d27224447988b54ff7fdf4c76e2cc202f5ae4292c8f65c21557112a62073",
+    "differentPixels" : true,
+    "file" : "courses-dark-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "afterPixelsSHA256" : "9edf4e4cfbd3af40bc689729365eb38b5b643df8f6f88870820ce1173c32eebd",
+    "beforePixelsSHA256" : "5d5d4e7fcbb477f15561c3e5d2ea7be5771a5398553ba9a1d54ba1eb58d071b5",
+    "differentPixels" : true,
+    "file" : "history-dark-compact.png",
+    "height" : 1200,
+    "kind" : "offscreen render; native controls represented separately",
+    "width" : 1600
+  },
+  {
+    "duration" : 5,
+    "file" : "rail-window.gif",
+    "frames" : 40,
+    "kind" : "offscreen sequential frames at 8fps"
+  },
+  {
+    "duration" : 5,
+    "file" : "steam-travel.gif",
+    "frames" : 40,
+    "kind" : "offscreen sequential frames at 8fps"
+  },
+  {
+    "duration" : 5,
+    "file" : "sail-deck.gif",
+    "frames" : 40,
+    "kind" : "offscreen sequential frames at 8fps"
+  }
+]

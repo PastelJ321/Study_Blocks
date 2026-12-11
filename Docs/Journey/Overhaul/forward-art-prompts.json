@@ -1,0 +1,20 @@
+[
+  {
+    "name": "ArtForwardValley",
+    "prompt": "Use case: illustration-story. Final cinematic 2D background painting for a railway forward-view game, landscape 16:10. True observer eye-level looking directly along a straight railway corridor through a grand alpine valley. One central vanishing point precisely at x50%, y49% from top. Soft craggy distant blue mountains, warm sunlit spruce forests, meadow wildflowers and stone cuttings to sides, thin overhead railway cables converge into distance. The CENTRAL TRACK BED is only subdued gravel, NO rails or sleepers: a renderer adds the moving rails. Gravel corridor begins at center vanishing point and expands to x12%-88% at bottom edge. Painterly animation film art, refined brushwork, atmospheric depth, rich but calm forest palette, no 3D, no train, no text, no logos. Perspective must be coherent and level.",
+    "source": "exec-45ca07ff-bfee-4c13-93ef-765c18144680.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtForwardValley.imageset/ArtForwardValley.png"
+  },
+  {
+    "name": "ArtForwardSeacoast",
+    "prompt": "Use case: illustration-story. Final cinematic 2D background painting for a railway forward-view game, landscape 16:10. True observer eye-level looking straight along a coastal railway corridor. Central vanishing point precisely x50%, y49% from top. Turquoise sea and low islands to left, pale limestone cliffs with pines and a small coastal village to right, luminous clouded blue sky. The central railway bed is subtle grey gravel WITHOUT rails or sleepers, reserved for a renderer's moving track layer. Gravel corridor starts at center vanishing point and widens to x12%-88% at bottom. No curvature of corridor. Painterly animation-film art with intricate natural surfaces and atmospheric distance, sunny afternoon, no 3D, no train, no text or logos.",
+    "source": "exec-eb6f778c-5f20-443f-888e-4c3be4fa1c0a.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtForwardSeacoast.imageset/ArtForwardSeacoast.png"
+  },
+  {
+    "name": "ArtTunnelPortal",
+    "prompt": "Use case: illustration-story. Final production transparent 2D game scenery element, landscape 16:10. Forward-facing view of a single old stone railway tunnel portal, round horseshoe arch in mossy grey alpine masonry and dark rocky cutting, mature ferns and ivy. Correct symmetrical perspective looking straight into the tunnel. Tunnel mouth centered horizontally, arch top at 16% from top, foot at bottom edge, opening spanning x30%-70%. Tunnel OPENING must be transparent alpha, not a black painted fill, so the route can be seen through it. Outside edges around rock silhouette also transparent. Detailed hand-painted cinematic animation film artwork, grounded proportions for one railway track, warm daylight from upper left, soft contact shadows, no rails, no train, no people, no text, no logos. No white or colored halo.",
+    "source": "exec-202b7d91-6369-4b03-8d80-d7f276ee4d61.png",
+    "savedTo": "StudyBlocks/Assets.xcassets/ArtTunnelPortal.imageset/ArtTunnelPortal.png"
+  }
+]

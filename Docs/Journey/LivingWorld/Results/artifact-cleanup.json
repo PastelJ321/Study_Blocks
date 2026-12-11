@@ -1,0 +1,25 @@
+{
+  "removed": [
+    {
+      "path": "build/QA/DerivedData/Build/Products/Release/StudyBlocks.app",
+      "reason": "Regenerable intermediate QA Release, probe stopped; canonical user app is dist/StudyBlocks.app",
+      "bytes": 104367721,
+      "version": "1.1.1",
+      "build": "3",
+      "sha256": "8caeae8888713d07d56eb40a5e17a993c0a59d9b9bf548b3742b3b181e5e53e8",
+      "source": "unrecorded"
+    }
+  ],
+  "preserved": [
+    "dist/StudyBlocks.app",
+    "dist/StudyBlocks-macOS.zip",
+    "dist/build-info.json",
+    "dist/SHA256SUMS.txt",
+    "build/DerivedData",
+    "build/QA/DerivedData/Build/Products/Debug/StudyBlocks.app",
+    "build/QA stores, frame renders, traces and logs",
+    "Downloads/StudyBlocks-macOS.zip (historical tracked release)",
+    "all Application Support data and backups",
+    "all project-external apps and projects"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "asset": "ArtRailbed",
+  "source": "exec-71a2ccd5-ee84-4b72-b8e6-94784f2051f7.png",
+  "prompt": "Use case: precise-object-edit. Edit this production 2D railbed foreground. Preserve its painterly warm forest style, transparent upper half, horizontal straight rails, correct sleepers and stone ballast, wide 3:1 composition. Make the actual rails and sleepers about half as visually thick/tall, suitable for a train about 130 pixels tall in this 724-pixel-tall layer. Extend the grassy sloping embankment and scattered foreground wildflowers downward all the way to the bottom edge with no blank margin. Keep the top rail wheel-contact surface at exactly 60.5 percent from the top. The rail assembly must remain continuous horizontally and level. Natural meadow vegetation along the upper silhouette, no hard rectangular ground boundary. Genuine alpha above the grass silhouette. No train, sky, text, people or white halo. Output a finished animation-film environment layer, not a diagram."
+}
