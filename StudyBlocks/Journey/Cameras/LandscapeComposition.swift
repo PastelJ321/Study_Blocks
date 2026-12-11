@@ -3,9 +3,28 @@ import SpriteKit
 
 @MainActor extension SceneComposition {
   func composeWide() {
-    let name = vehicle.isTrain ? art.wide : "ArtWideSea"
+    let name = art.wide
     let paint = sprite(name, height: 1000)
+    if let a = atmosphere, !vehicle.isTrain {
+      paint.texture = JourneyArt.scenery(a.variant)
+      paint.size = CGSize(width: 1600, height: 1000)
+    }
+    if let a = atmosphere {
+      let effects = AtmosphereLayer(
+        snapshot: a, interior: false, marine: !vehicle.isTrain, allowSky: true)
+      effects.root.zPosition = 8
+      root.addChild(effects.root)
+      weatherLayers.append(effects)
+    }
     paint.size.width = paint.texture!.size().width / paint.texture!.size().height * 1000
+    if atmosphere != nil {
+      paint.shader = JourneyMaterials.tile(water: !vehicle.isTrain, feather: false)
+      if !vehicle.isTrain {
+        animations.append { time, _ in
+          paint.shader?.uniformNamed("waterPhase")?.floatValue = Float(time)
+        }
+      }
+    }
     let isTrain = vehicle.isTrain
     let plane: CGFloat =
       vehicle.isTrain
@@ -31,9 +50,33 @@ import SpriteKit
   func composeForward() {
     let name =
       sample.biome == .coast || sample.biome == .harbor ? "ArtForwardSeacoast" : "ArtForwardValley"
-    sprite(name, height: 1000)
-    let flow = ForwardTrackLayer(light: light)
+    let background = sprite(name, height: 1000)
+    if let a = atmosphere {
+      let forwardCell: Int? =
+        a.variant.family == .urban
+        ? 0
+        : a.variant.family == .river
+          ? 1 : a.variant.snow ? 3 : a.variant.family == .forest ? 2 : nil
+      if let cell = forwardCell {
+        background.texture = TextureResourceManager.shared.texture(
+          "LivingForward",
+          rect: CGRect(
+            x: Double(cell % 2) * 0.5, y: Double(1 - cell / 2) * 0.5, width: 0.5, height: 0.5))
+        background.size = CGSize(width: 1600, height: 1000)
+      }
+      background.shader = JourneyMaterials.tile(feather: false)
+      let effects = AtmosphereLayer(snapshot: a, interior: false, marine: false, allowSky: true)
+      effects.root.zPosition = 9
+      root.addChild(effects.root)
+      weatherLayers.append(effects)
+    }
+    let forwardHeights: [SceneFamily: CGFloat] = [
+      .urban: 620, .river: 600, .forest: 470, .highlands: 510,
+    ]
+    let flow = ForwardTrackLayer(
+      light: light, height: atmosphere.map { forwardHeights[$0.variant.family] ?? 510 } ?? 510)
     root.addChild(flow.root)
+    if atmosphere != nil { litNodes.append((flow.surface, .terrain, 0.2)) }
     animations.append { time, distance in flow.render(time: time, distance: distance) }
     if sample.event == .tunnel {
       let portal = sprite(

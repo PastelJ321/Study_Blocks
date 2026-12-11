@@ -66,9 +66,6 @@ struct JourneyHome: View {
                 }.font(StudyType.detail).foregroundStyle(Color.secondaryInk)
               } else {
                 HStack {
-                  Toggle("절전", isOn: $focus.lowPower).onChange(of: focus.lowPower) { _, v in
-                    UserDefaults.standard.set(v, forKey: "journey.lowPower")
-                  }
                   Toggle("움직임 줄이기", isOn: $focus.reducedMotion)
                 }.font(StudyType.detail).toggleStyle(.checkbox)
               }
@@ -206,8 +203,7 @@ struct JourneyConfiguration: View {
           Picker(
             "시점", selection: Binding(get: { focus.camera }, set: { focus.configure(camera: $0) })
           ) { ForEach(focus.vehicle.cameras) { Text($0.title).tag($0) } }
-          Picker("빛", selection: Binding(get: { focus.light }, set: { focus.configure(light: $0) }))
-          { ForEach(JourneyLight.allCases) { Text($0.title).tag($0) } }
+          JourneyAtmosphereControl(focus: focus)
         }
       }
     }.font(StudyType.body).padding(.vertical, 4)
@@ -224,7 +220,7 @@ struct JourneyConfiguration: View {
     scene.sync(
       vehicle: focus.vehicle, route: focus.sceneSample.route, view: focus.camera,
       light: focus.light, elapsed: focus.elapsed, running: false, reduceMotion: true,
-      sample: focus.sceneSample)
+      sample: focus.sceneSample, atmosphere: focus.atmosphere)
     scene.stageSettledForCapture()
     defer { view.presentScene(nil) }
     guard let cg = view.texture(from: scene)?.cgImage() else {

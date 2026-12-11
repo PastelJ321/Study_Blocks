@@ -31,7 +31,7 @@ enum JourneySceneCatalog {
       background: "JourneyIslands", night: "ArtNightCoast", wide: "ArtWideSea", midground: nil,
       foreground: nil),
     .ocean: .init(
-      background: "JourneyOcean", night: "JourneyNight", wide: "ArtWideSea", midground: nil,
+      background: "JourneyOcean", night: "JourneyNight", wide: "JourneyOcean", midground: nil,
       foreground: nil),
   ]
 }

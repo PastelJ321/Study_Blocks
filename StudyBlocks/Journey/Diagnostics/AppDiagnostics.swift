@@ -5,7 +5,20 @@ extension AppState {
   // Opt-in launch report for native app regression checks. No effect during ordinary use.
   func writeVerificationReport() {
     let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: "--performance-probe"), args.indices.contains(i + 1),
+      let j = args.firstIndex(of: "--store-path"), args.indices.contains(j + 1),
+      args[j + 1].contains("/build/QA/")
+    {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+        PerformanceDiagnostics.run(app: self, folder: URL(fileURLWithPath: args[i + 1]))
+      }
+    }
     #if DEBUG
+      if let i = args.firstIndex(of: "--living-captures"), args.indices.contains(i + 1) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+          LivingWorldCapture.run(folder: URL(fileURLWithPath: args[i + 1]))
+        }
+      }
       if let i = args.firstIndex(of: "--journey-smoke"), args.indices.contains(i + 1),
         let j = args.firstIndex(of: "--store-path"), args.indices.contains(j + 1),
         args[j + 1].contains("/build/QA/"), let focus

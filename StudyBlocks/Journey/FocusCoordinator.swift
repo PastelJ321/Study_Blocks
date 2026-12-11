@@ -28,16 +28,37 @@ import SwiftUI
   }
   var savedVoyage = VoyageState()
   var travelLogs: [VoyageLog] = []
+  @ObservationIgnored private var previewVoyage: VoyageState?
   var voyage: VoyageState {
+    let persisted = savedVoyage  // Keep idle settings changes observable while reusing the projection.
+    return previewVoyage ?? persisted
+  }
+  var living: LivingWorldState { voyage.living ?? LivingWorldState(light: light) }
+  var atmosphere: AtmosphereSnapshot { .make(state: living, sample: sceneSample, date: Date()) }
+  private func updatePreview() {
     var state = savedVoyage
     if let session, var log = travelLogs.first(where: { $0.id == session.id }) {
+      let old = log.processedElapsed
       VoyageEngine.advance(
         state: &state, log: &log, session: session, elapsed: elapsed, now: Date())
+      LivingWorldEngine.advanceVoyage(
+        &state, log: log, from: old, to: elapsed, now: Date(), light: light)
     } else if state.canUse(vehicle) {
-      // At a port, preview the selected transport before the new session owns it.
       state.vehicle = vehicle
     }
-    return state
+    previewVoyage = state
+  }
+  func editLiving(_ update: (inout LivingWorldState) -> Void) {
+    if session != nil {
+      tick()
+      save()
+      if error != nil { return }
+    }
+    do {
+      try store.updateLivingWorld(update)
+      try refreshWorld()
+      error = nil
+    } catch { self.error = "여행 설정을 저장하지 못했습니다. \(error.localizedDescription)" }
   }
   var place: WorldPlace { voyage.place }
   var nextPlace: WorldPlace? { voyage.next }
@@ -47,6 +68,7 @@ import SwiftUI
     travelLogs.reduce(0) { $0 + ($1.distanceByDay[StudyDate.key()] ?? 0) }
   }
   func refreshWorld(reloadAll: Bool = false) throws {
+    previewVoyage = nil
     savedVoyage = try store.voyage()
     if reloadAll || travelLogs.isEmpty {
       travelLogs = try store.voyageLogs()
@@ -57,6 +79,7 @@ import SwiftUI
         travelLogs.append(log)
       }
     }
+    updatePreview()
   }
   func choose(_ edge: WorldLink) {
     if session != nil {
@@ -75,12 +98,27 @@ import SwiftUI
     } catch { self.error = error.localizedDescription }
   }
   func subject(of s: FocusSession) -> String { store.focusSubject(s, details: details) }
-  func todaySeconds(subject: String) -> Double {
-    history.filter { self.subject(of: $0) == subject && $0.id != session?.id }.reduce(0) {
-      $0 + ($1.days[StudyDate.key()] ?? 0)
+  @ObservationIgnored private var totalsDay = ""
+  @ObservationIgnored private var storedToday = 0.0
+  @ObservationIgnored private var storedSubjects: [String: Double] = [:]
+  private func cacheDailyTotals() {
+    totalsDay = StudyDate.key()
+    storedToday = 0
+    storedSubjects = [:]
+    let subjects = Dictionary(uniqueKeysWithValues: details.map { ($0.id, $0.subject) })
+    for s in history where s.id != session?.id {
+      let seconds = s.days[totalsDay] ?? 0
+      storedToday += seconds
+      let subject = subjects[s.id] ?? store.blocks.first { $0.id == s.blockID }?.subject ?? "기타"
+      storedSubjects[subject, default: 0] += seconds
     }
-      + (session.map { self.subject(of: $0) == subject ? clock?.days[StudyDate.key()] ?? 0 : 0 }
-        ?? 0)
+  }
+  func todaySeconds(subject: String) -> Double {
+    _ = history
+    _ = details
+    if totalsDay != StudyDate.key() { cacheDailyTotals() }
+    return (storedSubjects[subject] ?? 0)
+      + (session.map { self.subject(of: $0) == subject ? clock?.days[totalsDay] ?? 0 : 0 } ?? 0)
   }
   var achievements: [String] {
     let finished = history.filter { $0.state == "finished" && $0.elapsed > 0 }
@@ -116,9 +154,10 @@ import SwiftUI
   }
   var timeText: String { Self.format(elapsed) }
   var todaySeconds: Double {
-    let key = StudyDate.key()
-    return history.filter { $0.id != session?.id }.reduce(0) { $0 + ($1.days[key] ?? 0) }
-      + (clock?.days[key] ?? 0)
+    _ = history
+    _ = details
+    if totalsDay != StudyDate.key() { cacheDailyTotals() }
+    return storedToday + (clock?.days[totalsDay] ?? 0)
   }
   static func format(_ seconds: Double) -> String {
     let v = Int(max(0, seconds))
@@ -128,7 +167,7 @@ import SwiftUI
   }
   init(store: StudyStore) {
     self.store = store
-    let d = UserDefaults.standard
+    let d = JourneyPreferences.shared
     vehicle = JourneyVehicle(rawValue: d.string(forKey: "journey.vehicle") ?? "") ?? .express
     route = JourneyRoute(rawValue: d.string(forKey: "journey.route") ?? "") ?? .countryside
     camera = JourneyCamera(rawValue: d.string(forKey: "journey.camera") ?? "") ?? .follow
@@ -136,7 +175,11 @@ import SwiftUI
     lowPower = d.bool(forKey: "journey.lowPower")
     if vehicle.isTrain != route.isRail { route = vehicle.isTrain ? .countryside : .islands }
     if !vehicle.cameras.contains(camera) { camera = .follow }
+    do { try store.ensureLivingWorld(light: light) } catch {
+      self.error = error.localizedDescription
+    }
     reload()
+    updatePreview()
     let nc = NSWorkspace.shared.notificationCenter
     observers.append(
       nc.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) {
@@ -159,6 +202,7 @@ import SwiftUI
       details = try store.focusDetails()
       try refreshWorld(reloadAll: true)
       session = history.first { $0.state != "finished" }
+      previewVoyage = nil
       if let s = session {
         clock = FocusClock(
           elapsed: s.elapsed, days: s.days, running: false,
@@ -179,6 +223,8 @@ import SwiftUI
         vehicle = savedVoyage.vehicle
         route = sceneSample.route
       }
+      updatePreview()
+      cacheDailyTotals()
     } catch { self.error = error.localizedDescription }
   }
   func start(block: StudyBlock? = nil, goal: Double? = nil) {
@@ -200,6 +246,7 @@ import SwiftUI
       elapsed = 0
       history = try store.focusSessions()
       details = try store.focusDetails()
+      cacheDailyTotals()
       subject = self.subject(of: session!)
       try refreshWorld()
       error = nil
@@ -210,6 +257,7 @@ import SwiftUI
     guard clock != nil else { return }
     clock?.sample(uptime: ProcessInfo.processInfo.systemUptime, wall: Date())
     elapsed = clock!.elapsed
+    updatePreview()
     sinceSave += 1
     if running && (sinceSave >= 5 || voyage.vehicle != vehicle) { save() }
   }
@@ -299,11 +347,12 @@ import SwiftUI
       route = r
       camera = c
       light = l
-      let d = UserDefaults.standard
+      let d = JourneyPreferences.shared
       d.set(v.rawValue, forKey: "journey.vehicle")
       d.set(r.rawValue, forKey: "journey.route")
       d.set(c.rawValue, forKey: "journey.camera")
       d.set(l.rawValue, forKey: "journey.light")
+      updatePreview()
     } catch { self.error = error.localizedDescription }
   }
 }

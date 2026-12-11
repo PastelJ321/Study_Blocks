@@ -14,20 +14,24 @@ import AppKit
           && $0.window?.occlusionState.contains(.visible) == true && !NSApp.isHidden
       }
     }
+    static func activeViews() -> [JourneySKView] {
+      visibleViews().filter { RenderActivityCoordinator.shared.owner() === $0 }
+    }
     static func sceneStates() -> [[String: Any]] {
       views().map {
         [
           "window": $0.window?.title ?? "", "visible": $0.window?.isVisible ?? false,
           "occluded": $0.window?.occlusionState.contains(.visible) != true,
           "camera": $0.worldScene.cameraSelection.rawValue,
-          "light": $0.worldScene.lightSelection.rawValue, "paused": $0.isPaused,
+          "light": $0.worldScene.lightSelection.rawValue, "worldHour": $0.worldScene.atmosphereHour,
+          "paused": $0.isPaused,
         ]
       }
     }
     static func run(focus: FocusCoordinator, folder: URL) {
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       let keys = ["journey.vehicle", "journey.route", "journey.camera", "journey.light"]
-      let original = keys.map { ($0, UserDefaults.standard.object(forKey: $0)) }
+      let original = keys.map { ($0, JourneyPreferences.shared.object(forKey: $0)) }
       if focus.session != nil { focus.finish() }
       // Only called with an explicitly isolated verification store, never ordinary user data.
       var fixture = try! focus.store.voyage()
@@ -116,7 +120,7 @@ import AppKit
         focus.configure(camera: .window)
       }
       after(27) {
-        let visible = visibleViews()
+        let visible = activeViews()
         report["cameraTransitionScenes"] = sceneStates()
         report["cameraTransitionApplied"] =
           !visible.isEmpty && visible.allSatisfy { $0.worldScene.cameraSelection == .window }
@@ -143,25 +147,34 @@ import AppKit
         focus.configure(camera: .follow)
       }
       var idleFrames = 0
+      var beforeStillFrames = 0
       after(28) {
-        let visible = visibleViews()
+        let visible = activeViews()
         report["idleFollowScenes"] = sceneStates()
         report["idleFollowApplied"] =
           !visible.isEmpty && visible.allSatisfy { $0.worldScene.cameraSelection == .follow }
-        focus.configure(camera: .window, light: .night)
+        beforeStillFrames = visible.reduce(0) { $0 + $1.frameUpdates }
+        focus.configure(camera: .window)
+        focus.editLiving { state in
+          state.quality = .still
+          state.clock.configure(
+            mode: .fixed, hoursPerDay: 4, fixedHour: 23, focus: state.focusSeconds, date: Date())
+        }
       }
       after(30) {
-        let visible = visibleViews()
+        let visible = activeViews()
         report["idleCameraScenes"] = sceneStates()
-        report["idleCameraAndLightApplied"] =
+        report["idleCameraAndTimeApplied"] =
           !visible.isEmpty
           && visible.allSatisfy {
-            $0.worldScene.cameraSelection == .window && $0.worldScene.lightSelection == .night
+            $0.worldScene.cameraSelection == .window
+              && abs($0.worldScene.atmosphereHour - 23) < 0.001
           }
         idleFrames = visible.reduce(0) { $0 + $1.frameUpdates }
+        report["stillFrameRendered"] = idleFrames > beforeStillFrames
       }
       after(32) {
-        let visible = visibleViews()
+        let visible = activeViews()
         report["idleRenderingSettled"] =
           !visible.isEmpty && visible.allSatisfy { $0.isPaused }
           && visible.reduce(0) { $0 + $1.frameUpdates } == idleFrames
@@ -172,9 +185,9 @@ import AppKit
         } catch { NSLog("%@", error.localizedDescription) }
         for (key, value) in original {
           if let value {
-            UserDefaults.standard.set(value, forKey: key)
+            JourneyPreferences.shared.set(value, forKey: key)
           } else {
-            UserDefaults.standard.removeObject(forKey: key)
+            JourneyPreferences.shared.removeObject(forKey: key)
           }
         }
         NSApp.terminate(nil)

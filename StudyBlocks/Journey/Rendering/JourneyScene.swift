@@ -15,8 +15,20 @@ import SpriteKit
   private var lastFrame: Double?
   private var transition: SKNode?
   private(set) var frameUpdates = 0
+  var diagnosticFrameTimes: [Double] = []
+  private(set) var diagnosticRebuilds = 0
+  private var diagnosticLastFrame: Double?
+  var frameObserver: ((Double) -> Void)?
+  private(set) var atmosphereHour = 0.0
   private(set) var lightSelection: JourneyLight = .day
   private(set) var cameraSelection: JourneyCamera = .follow
+  var diagnosticNodeCount: Int {
+    func count(_ n: SKNode) -> Int { 1 + n.children.reduce(0) { $0 + count($1) } }
+    return count(stage)
+  }
+  var diagnosticParticleCount: Int {
+    composition?.weatherLayers.reduce(0) { $0 + $1.activeParticleCount } ?? 0
+  }
   var hasArtwork: Bool { composition != nil }
   override init(size: CGSize) {
     super.init(size: size)
@@ -35,7 +47,8 @@ import SpriteKit
   @discardableResult func sync(
     vehicle: JourneyVehicle, route: JourneyRoute, view: JourneyCamera,
     light: JourneyLight, elapsed: Double, running: Bool, reduceMotion: Bool, region: String = "",
-    nextTitle: String = "", approach: Double = 0, sample: WorldSceneSample? = nil
+    nextTitle: String = "", approach: Double = 0, sample: WorldSceneSample? = nil,
+    atmosphere: AtmosphereSnapshot? = nil
   ) -> Bool {
     let biome =
       WorldBiome(rawValue: region)
@@ -49,8 +62,13 @@ import SpriteKit
         biome: biome, seed: 0, progress: 0, event: nil, eventProgress: 0, landmark: nextTitle,
         distance: 0, isRail: vehicle.isTrain)
     let selection = vehicle.cameras.contains(view) ? view : vehicle.cameras[0]
+    let sceneryKey =
+      atmosphere.map {
+        (selection == .forward || selection == .wide) ? "living-\($0.variant.id)" : "living"
+      } ?? "\(light.rawValue)-\(state.biome.rawValue)-\(state.seed % 3)"
     let newKey =
-      "\(vehicle.rawValue)-\(selection.rawValue)-\(light.rawValue)-\(state.biome.rawValue)-\(state.seed % 3)-\(state.direction)-\(state.event?.rawValue ?? "none")"
+      "\(vehicle.rawValue)-\(selection.rawValue)-\(sceneryKey)-\(state.direction)-\(state.event?.rawValue ?? "none")"
+    self.atmosphereHour = atmosphere?.solar.hour ?? 0
     self.lightSelection = light
     self.vehicle = vehicle
     self.cameraSelection = selection
@@ -62,6 +80,7 @@ import SpriteKit
     lastFrame = nil
     let changed = newKey != key
     if changed {
+      diagnosticRebuilds += 1
       discardTransition()
       if let old = composition?.root {
         if running && !reduceMotion {
@@ -76,13 +95,16 @@ import SpriteKit
         }
       }
       composition = SceneComposition(
-        vehicle: vehicle, camera: selection, light: light, sample: state)
+        vehicle: vehicle, camera: selection, light: light, sample: state, atmosphere: atmosphere)
       stage.addChild(composition!.root)
       key = newKey
       fitStage()
     } else {
       // Event progress changes within a segment without resetting animation or travel position.
       composition?.updateEvent(state)
+      if let atmosphere {
+        composition?.applyAtmosphere(atmosphere, animated: running && !reduceMotion)
+      }
     }
     render(at: elapsed)
     return changed
@@ -96,7 +118,17 @@ import SpriteKit
   }
   override func update(_ currentTime: TimeInterval) {
     frameUpdates += 1
-    if let last = lastFrame, running { elapsed += min(0.5, max(0, currentTime - last)) }
+    if ProcessInfo.processInfo.arguments.contains("--performance-probe") {
+      if let last = diagnosticLastFrame, currentTime - last < 1, diagnosticFrameTimes.count < 20000
+      {
+        diagnosticFrameTimes.append(currentTime - last)
+      }
+      diagnosticLastFrame = currentTime
+    }
+    if let last = lastFrame {
+      frameObserver?(currentTime - last)
+      if running { elapsed += min(0.5, max(0, currentTime - last)) }
+    }
     lastFrame = currentTime
     render(at: elapsed)
   }
@@ -107,6 +139,7 @@ import SpriteKit
     render(at: elapsed)
   }
   func discardTransition() {
+    composition?.sceneryTransition.clear()
     transition?.removeAllActions()
     transition?.removeFromParent()
     transition = nil

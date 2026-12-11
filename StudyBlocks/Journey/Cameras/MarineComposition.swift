@@ -33,8 +33,9 @@ import SpriteKit
     wake.alpha = 0.7
     let roll: Double = vehicle == .yacht ? 0.008 : vehicle == .sailboat ? 0.005 : 0.0015
     let isYacht = vehicle == .yacht
-    animations.append { time, _ in
-      body.zRotation = sin(time * 0.43) * roll
+    animations.append { [weak self] time, _ in
+      let sea = 1 + (self?.atmosphere?.weather.wind ?? 0.15) * 1.8
+      body.zRotation = sin(time * 0.43) * roll * sea
       body.position.y = plane + sin(time * 0.7) * (isYacht ? 1.8 : 0.65)
       reflected.shader?.uniformNamed("phase")?.floatValue = Float(time)
       wake.xScale = 1 + sin(time * 0.65) * 0.008

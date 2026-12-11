@@ -10,6 +10,25 @@ struct JourneyJournal: View {
         Text("\(focus.history.count)번의 여정").font(StudyType.detail).foregroundStyle(
           Color.secondaryInk)
       }.padding(.bottom, 18)
+      if !focus.living.events.discoveries.isEmpty {
+        Text("길에서 만난 순간").font(StudyType.label).padding(.bottom, 10)
+        ForEach(focus.living.events.discoveries.suffix(12).reversed()) { event in
+          HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(StudyDate.label(StudyDate.key(event.date), format: "M.dd")).font(StudyType.detail)
+              .foregroundStyle(Color.secondaryInk)
+            VStack(alignment: .leading, spacing: 5) {
+              Text(event.kind.title).font(StudyType.body)
+              Text(
+                WorldGraph.place(event.node).title + " · " + event.season.title + " · "
+                  + event.weather.title
+                  + String(format: " · %02d:%02d", Int(event.hour), Int(event.hour * 60) % 60)
+              ).font(StudyType.detail).foregroundStyle(Color.secondaryInk)
+            }
+            Spacer()
+          }.padding(.vertical, 10)
+        }
+        Divider().padding(.vertical, 18)
+      }
       if focus.history.isEmpty {
         Text("아직 마친 여행이 없습니다.").font(StudyType.body).foregroundStyle(Color.secondaryInk).padding(
           .vertical, 40)

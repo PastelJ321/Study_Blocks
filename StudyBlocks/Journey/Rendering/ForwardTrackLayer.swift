@@ -3,10 +3,10 @@ import SpriteKit
 /// A painted, top-down railway texture projected onto a 2D trapezoid; no mesh or 3D camera.
 @MainActor final class ForwardTrackLayer {
   let root = SKNode()
-  private let surface: SKSpriteNode
-  init(light: JourneyLight) {
+  let surface: SKSpriteNode
+  init(light: JourneyLight, height: CGFloat = 510) {
     surface = SKSpriteNode(texture: JourneyArt.texture("ArtForwardBallast"))
-    surface.size = CGSize(width: 1600, height: 510)
+    surface.size = CGSize(width: 1600, height: height)
     surface.anchorPoint = CGPoint(x: 0.5, y: 0)
     surface.position = CGPoint(x: 800, y: 0)
     surface.shader = SKShader(

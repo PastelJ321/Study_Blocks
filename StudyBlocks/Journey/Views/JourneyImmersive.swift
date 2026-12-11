@@ -7,7 +7,7 @@ struct JourneyImmersive: View {
   @State private var confirmEnd = false
   var body: some View {
     ZStack {
-      JourneyCanvas(focus: focus).ignoresSafeArea()
+      JourneyCanvas(focus: focus, role: mini ? .mini : .immersive).ignoresSafeArea()
       VStack {
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 4) {

@@ -20,6 +20,7 @@ public struct VoyageState: Codable, Equatable {
   public var visited: [String: Date] = [:]
   public var landmarks: [String: Date] = [:]
   public var distanceKm = 0.0
+  public var living: LivingWorldState? = nil
   public var legacyRailSeconds = 0.0
   public var legacySeaSeconds = 0.0
   public init() {}
@@ -46,6 +47,7 @@ public struct VoyageState: Codable, Equatable {
       position.km.isFinite && position.km >= 0 && distanceKm.isFinite && distanceKm >= 0
         && distanceKm <= 1e12)
     try check(stopRemaining.isFinite && (0...60).contains(stopRemaining))
+    try living?.validate()
     if let edge {
       try check(
         edge.from == position.node && position.km < edge.km + 0.00001
@@ -173,6 +175,10 @@ public struct WorldSceneSample: Equatable {
   public var moving: Bool = true
   public var direction: Double = 1
   public var isRail: Bool
+  public var edgeID: String? = nil
+  public var nodeID: String? = nil
+  public var region: String = "heritage"
+  public var edgeProgress: Double = 0
   public var route: JourneyRoute {
     isRail
       ? (biome == .coast || biome == .harbor ? .coast : .countryside)
@@ -186,7 +192,7 @@ public enum VoyageEngine {
         biome: state.place.biome, seed: stableSeed(state.place.id), progress: 0,
         event: state.place.kind == .port ? .village : nil, eventProgress: 0.5,
         landmark: state.place.title, distance: state.distanceKm, moving: false,
-        isRail: state.vehicle.isTrain)
+        isRail: state.vehicle.isTrain, nodeID: state.position.node, region: state.place.region)
     }
     let fraction = state.position.km / edge.km
     let micro = Int(state.position.km / (edge.transport == .rail ? 3.2 : 1.1))
@@ -202,7 +208,9 @@ public enum VoyageEngine {
       biome: biome, seed: stableSeed(edge.id) + micro, progress: Double(micro % 11) / 11,
       event: event?.kind, eventProgress: eventProgress, landmark: event?.name ?? "",
       distance: state.distanceKm, direction: edge.id.hasSuffix("~") ? -1 : 1,
-      isRail: edge.transport == .rail)
+      isRail: edge.transport == .rail, edgeID: edge.id, nodeID: state.position.node,
+      region: WorldGeography.environment(edge: edge, fraction: fraction).region,
+      edgeProgress: fraction)
   }
   public static func stableSeed(_ text: String) -> Int {
     text.utf8.reduce(0) { ($0 * 31 + Int($1)) % 1_000_003 }

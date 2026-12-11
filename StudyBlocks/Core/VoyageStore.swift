@@ -120,8 +120,10 @@ extension StudyStore {
     }
     var state = try voyage()
     var log = try JSONDecoder().decode(VoyageLog.self, from: record.payload)
+    let oldElapsed = log.processedElapsed
     let transitions = VoyageEngine.advance(
       state: &state, log: &log, session: session, elapsed: session.elapsed, now: now)
+    LivingWorldEngine.advanceVoyage(&state, log: log, from: oldElapsed, to: session.elapsed, now: now, light: session.light)
     var legs = session.legs
     for change in transitions {
       let before = legs.last(where: { $0.offset <= change.offset })
@@ -162,6 +164,24 @@ extension StudyStore {
     } catch {
       record.payload = before
       throw error
+    }
+  }
+}
+
+extension StudyStore {
+  public func ensureLivingWorld(light: JourneyLight) throws {
+    guard try voyage().living == nil else { return }
+    try updateLivingWorld { $0 = LivingWorldState(light: light) }
+  }
+  public func updateLivingWorld(_ update: (inout LivingWorldState) -> Void) throws {
+    try transaction {
+      guard let record = try worldRecord() else { throw StudyError.invalid("여행 위치가 없습니다.") }
+      var world = try voyage()
+      var living = world.living ?? LivingWorldState()
+      update(&living)
+      try living.validate()
+      world.living = living
+      record.payload = try JSONEncoder().encode(world)
     }
   }
 }
