@@ -53,6 +53,14 @@ import AppKit
         d.subject = "영어"
         _ = try! focus.store.addBlock(d)
       }
+      var land = try! focus.store.voyage()
+      land.position = .init(node: "harbor")
+      land.vehicle = .express
+      land.stopRemaining = 45
+      try! focus.store.transaction {
+        try focus.store.replaceVoyage(state: land, logs: focus.store.voyageLogs())
+      }
+      focus.reload()
       focus.vehicle = .express
       focus.camera = .follow
       let beforeBlocks = focus.store.blocks.map { (id: $0.id, status: focus.store.status($0)) }

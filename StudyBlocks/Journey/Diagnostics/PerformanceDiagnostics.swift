@@ -42,6 +42,15 @@ import Darwin
     focus.lowPower = false
     focus.reducedMotion = false
     focus.configure(vehicle: .express, camera: .follow, light: .day)
+    if focus.session == nil, var fixture = try? focus.store.voyage() {
+      fixture.position = .init(node: "harbor")
+      fixture.vehicle = .express
+      fixture.stopRemaining = 45
+      try? focus.store.transaction {
+        try focus.store.replaceVoyage(state: fixture, logs: focus.store.voyageLogs())
+      }
+      focus.reload()
+    }
     focus.start()
     if focus.session != nil && !focus.running { focus.resume() }
     focus.windows?.hide()
@@ -52,38 +61,52 @@ import Darwin
       runLong(focus: focus, folder: folder, seconds: seconds)
       return
     }
+    let activity = ProcessInfo.processInfo.beginActivity(
+      options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Study Blocks opt-in render QA")
     Task { @MainActor in
       var rows: [[String: Any]] = []
       for stage in [
-        "study", "home", "immersive", "mini", "both", "cabin", "low-power", "reduced-motion",
-        "hidden",
+        "study", "home", "immersive", "mini", "both", "cabin-rain", "city-night",
+        "camera-change", "low-power", "reduced-motion", "still", "minimized", "hidden",
       ] {
+        focus.windows?.hide()
+        app.page = stage == "home" || stage == "both" ? .journey : .today
         focus.reducedMotion = stage == "reduced-motion"
         focus.lowPower = stage == "low-power"
-        if stage == "home" { app.page = .journey }
-        if stage == "immersive" {
-          app.page = .today
-          focus.windows?.showImmersive()
+        focus.configure(
+          vehicle: stage == "camera-change" ? .steam : .express,
+          camera: stage == "cabin-rain" ? .window : stage == "camera-change" ? .forward : .follow)
+        let sample = focus.sceneSample
+        focus.editLiving { state in
+          state.quality = stage == "still" ? .still : .balanced
+          state.clock.configure(
+            mode: .fixed, hoursPerDay: 4,
+            fixedHour: stage == "city-night" ? 23 : 12, focus: state.focusSeconds, date: Date())
+          state.pinWeather(stage == "cabin-rain" ? .rain : .clear, sample: sample, date: Date())
         }
-        if stage == "mini" { focus.windows?.showMini() }
-        if stage == "both" {
-          app.page = .journey
-          focus.windows?.showImmersive()
+        if !["study", "home", "hidden"].contains(stage) {
+          if stage == "mini" || stage == "minimized" {
+            focus.windows?.showMini()
+            focus.windows?.mini?.level = .floating
+            if stage == "minimized" { focus.windows?.mini?.miniaturize(nil) }
+          } else {
+            focus.windows?.showImmersive()
+            focus.windows?.immersive?.level = .floating
+          }
         }
-        if stage == "cabin" { focus.configure(camera: .window) }
         if stage == "hidden" {
-          focus.windows?.hide()
           NSApp.hide(nil)
-        }
-        if stage != "hidden" {
+        } else {
           NSApp.unhide(nil)
           NSApp.activate(ignoringOtherApps: true)
           if stage == "home" || stage == "study" {
-            NSApp.windows.first {
+            if let main = NSApp.windows.first(where: {
               $0.contentView != nil && $0 != focus.windows?.immersive && $0 != focus.windows?.mini
-            }?.makeKeyAndOrderFront(nil)
+            }) {
+              main.level = .floating
+              main.makeKeyAndOrderFront(nil)
+            }
           }
-          if stage == "mini" { focus.windows?.mini?.makeKeyAndOrderFront(nil) }
         }
         try? await Task.sleep(for: .seconds(2))
         let start = reading()
@@ -140,6 +163,7 @@ import Darwin
           defaults.removeObject(forKey: key)
         }
       }
+      ProcessInfo.processInfo.endActivity(activity)
       NSApp.terminate(nil)
     }
   }
@@ -153,9 +177,10 @@ import Darwin
     focus.windows?.showMini()
     focus.windows?.mini?.level = .floating
     NSApp.activate(ignoringOtherApps: true)
+    let sample = focus.sceneSample
     focus.editLiving {
       $0.quality = .balanced
-      $0.weatherOverride = .rain
+      $0.pinWeather(.rain, sample: sample, date: Date())
     }
     Task { @MainActor in
       let begin = reading()

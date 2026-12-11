@@ -69,7 +69,9 @@ public struct EnvironmentEventState: Codable, Equatable {
 public enum EnvironmentEventEngine {
   public static func candidates(_ c: EnvironmentContext) -> [AmbientEventKind] {
     let night = c.hour < 5 || c.hour > 20
-    let clear = [.clear, .partlyCloudy, .wind].contains(c.weather.kind)
+    let clear =
+      [.clear, .partlyCloudy, .wind].contains(c.weather.kind)
+      && c.weather.parameters(at: c.focus).precipitation < 0.05
     var result: [AmbientEventKind] = []
     if !night && c.weather.kind != .blizzard { result.append(.birds) }
     if c.season.season == .autumn && [.forest, .meadow].contains(c.biome) {
@@ -87,7 +89,7 @@ public enum EnvironmentEventEngine {
     if night && clear && c.region == "north" && c.season.season == .winter {
       result.append(.aurora)
     }
-    if night && c.season.season == .summer && c.weather.target.wind < 0.5
+    if night && clear && c.season.season == .summer && c.weather.target.wind < 0.5
       && [.forest, .lake, .meadow].contains(c.biome)
     {
       result.append(.fireflies)

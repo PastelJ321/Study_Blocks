@@ -10,6 +10,10 @@ public struct LivingWorldState: Codable, Equatable {
   public var events: EnvironmentEventState
   public var seasonOverride: WorldSeason?
   public var weatherOverride: WeatherKind?
+  public var overrideSince: Double?
+  public var overrideSeed: UInt64?
+  public var overrideWetness: Double?
+  public var overrideSnow: Double?
   public var quality: JourneyQuality = .automatic
   public init(seed: UInt64 = 0x5342_554a_4f55_524e, light: JourneyLight = .day) {
     weather = WeatherState(seed: seed)
@@ -29,6 +33,10 @@ public struct LivingWorldState: Codable, Equatable {
       nextClimateCheck.map({ $0.isFinite && $0 > focusSeconds - 0.001 && $0 <= focusSeconds + 61 })
         ?? true,
       events.discoveries.count <= 4096, events.recent.count <= 8,
+      overrideSince.map({ $0.isFinite && $0 >= 0 && $0 <= focusSeconds }) ?? true,
+      [overrideWetness, overrideSnow].allSatisfy({
+        $0.map { $0.isFinite && (0...1).contains($0) } ?? true
+      }),
       events.discoveries.allSatisfy({ event in
         event.began.isFinite && event.duration.isFinite && event.duration > 0
           && event.recordedAt.isFinite && (0...24).contains(event.hour)
@@ -60,17 +68,13 @@ public struct AtmosphereSnapshot: Equatable {
   public static func make(state: LivingWorldState, sample: WorldSceneSample, date: Date) -> Self {
     let climate = ClimateProfile.resolve(region: sample.region, biome: sample.biome)
     let season = SeasonProfile.resolve(date: date, climate: climate, override: state.seasonOverride)
-    var p = state.weather.parameters(at: state.focusSeconds)
-    if let fixed = state.weatherOverride {
-      var random = StableRandom(seed: state.weather.random.state)
-      p = WeatherEngine.parameters(kind: fixed, climate: climate, season: season, random: &random)
-    }
+    let display = state.displayWeather(at: state.focusSeconds, climate: climate, season: season)
     return .init(
       focus: state.focusSeconds,
       solar: SolarLighting(hour: state.clock.hour(focus: state.focusSeconds, date: date)),
-      weather: p, kind: state.weatherOverride ?? state.weather.kind,
-      wetness: state.weather.wetness(at: state.focusSeconds),
-      snow: state.weather.snowCoverage(at: state.focusSeconds), season: season.season,
+      weather: display.parameters(at: state.focusSeconds), kind: display.kind,
+      wetness: display.wetness(at: state.focusSeconds),
+      snow: display.snowCoverage(at: state.focusSeconds), season: season.season,
       variant: SceneVariantCatalog.resolve(sample: sample, season: season.season),
       event: state.events.active.flatMap {
         state.focusSeconds >= $0.began && state.focusSeconds < $0.began + $0.duration ? $0 : nil
@@ -116,7 +120,7 @@ public enum LivingWorldEngine {
         }
       }
       WeatherEngine.advance(&state.weather, to: boundary) { _ in (climate, season) }
-      let weather = state.weather
+      let weather = state.displayWeather(at: boundary, climate: climate, season: season)
       let clock = state.clock
       let seasonOverride = state.seasonOverride
       EnvironmentEventEngine.advance(&state.events, to: boundary) { t in
@@ -156,5 +160,49 @@ public enum LivingWorldEngine {
       )
     }
     state.living = living
+  }
+}
+
+extension LivingWorldState {
+  public func displayWeather(at seconds: Double, climate: ClimateProfile, season: SeasonProfile)
+    -> WeatherState
+  {
+    guard let kind = weatherOverride else { return weather }
+    var display = weather
+    var random = StableRandom(seed: overrideSeed ?? weather.random.state)
+    display.kind = kind
+    display.began = overrideSince ?? 0
+    display.target = WeatherEngine.parameters(
+      kind: kind, climate: climate, season: season, random: &random)
+    display.from = display.target
+    display.wetnessAtStart = overrideWetness ?? weather.wetness(at: display.began)
+    display.snowAtStart = overrideSnow ?? weather.snowCoverage(at: display.began)
+    return display
+  }
+  public mutating func pinWeather(_ kind: WeatherKind?, sample: WorldSceneSample, date: Date) {
+    let climate = ClimateProfile.resolve(region: sample.region, biome: sample.biome)
+    let season = SeasonProfile.resolve(date: date, climate: climate, override: seasonOverride)
+    let visible = displayWeather(at: focusSeconds, climate: climate, season: season)
+    let parameters = visible.parameters(at: focusSeconds)
+    let wet = visible.wetness(at: focusSeconds)
+    let snow = visible.snowCoverage(at: focusSeconds)
+    weatherOverride = kind
+    if kind != nil {
+      overrideSince = focusSeconds
+      overrideSeed = weather.random.state
+      overrideWetness = wet
+      overrideSnow = snow
+    } else {
+      weather.from = parameters
+      weather.wetnessAtStart = wet
+      weather.snowAtStart = snow
+      weather.began = focusSeconds
+      weather.nextTransition = max(
+        weather.nextTransition, focusSeconds + weather.kind.durationMinutes.lowerBound * 60)
+      overrideSince = nil
+      overrideSeed = nil
+      overrideWetness = nil
+      overrideSnow = nil
+    }
   }
 }

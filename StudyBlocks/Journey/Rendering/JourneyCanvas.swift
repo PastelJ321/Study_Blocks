@@ -76,6 +76,7 @@ struct JourneyRenderInput: Equatable {
   private var staticFrame: DispatchWorkItem?
   private var staticFramesRemaining = 0
   private var hasPresentedStaticFrame = false
+  private var laidOutSize = NSSize.zero
   var frameUpdates: Int { worldScene.frameUpdates }
   var isPaused: Bool {
     get { renderer.isPaused }
@@ -198,6 +199,8 @@ struct JourneyRenderInput: Equatable {
   }
   override func layout() {
     super.layout()
+    guard bounds.size != laidOutSize else { return }
+    laidOutSize = bounds.size
     if renderer.isPaused && window?.isVisible == true { drawStaticFrame() }
   }
   func refreshRenderActivity() { updateActivity() }

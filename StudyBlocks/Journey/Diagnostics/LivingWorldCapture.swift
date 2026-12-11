@@ -55,8 +55,8 @@
         name: "golden-cabin", variant: "pasture", node: "meadow", hour: 17.4, weather: .clear,
         camera: .window),
       .init(
-        name: "northern-aurora", variant: "snow-forest", node: "birch", hour: 23, weather: .clear,
-        vehicle: .steam, camera: .window, season: .winter),
+        name: "northern-aurora", variant: "northern-sea", node: "aurora", hour: 23, weather: .clear,
+        vehicle: .ferry, camera: .deck, season: .winter),
       .init(
         name: "city-forward", variant: "modern-city", node: "harbor", hour: 12, weather: .drizzle,
         camera: .forward),

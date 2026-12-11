@@ -35,7 +35,10 @@ struct JourneyWorldSettings: View {
         "날씨",
         selection: Binding(
           get: { focus.living.weatherOverride },
-          set: { v in focus.editLiving { $0.weatherOverride = v } })
+          set: { v in
+            let sample = focus.sceneSample
+            focus.editLiving { $0.pinWeather(v, sample: sample, date: Date()) }
+          })
       ) {
         Text("자동").tag(Optional<WeatherKind>.none)
         ForEach(WeatherKind.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }

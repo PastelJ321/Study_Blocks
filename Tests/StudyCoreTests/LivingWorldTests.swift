@@ -227,4 +227,27 @@ final class LivingWorldTests: XCTestCase {
     }
   }
 
+  func testPinnedWeatherRetainsWaterAndStableWind() throws {
+    var state = LivingWorldState(seed: 85)
+    let sample = VoyageEngine.sample(VoyageState())
+    state.pinWeather(.rain, sample: sample, date: date)
+    LivingWorldEngine.advance(&state, to: 600, context: context)
+    let wet = AtmosphereSnapshot.make(state: state, sample: sample, date: date)
+    XCTAssertGreaterThan(wet.wetness, 0.4)
+    let direction = wet.weather.direction
+    state.weather.random.state = 987654
+    XCTAssertEqual(
+      AtmosphereSnapshot.make(state: state, sample: sample, date: date).weather.direction, direction
+    )
+    state.pinWeather(nil, sample: sample, date: date)
+    let clearing = AtmosphereSnapshot.make(state: state, sample: sample, date: date)
+    XCTAssertEqual(clearing.wetness, wet.wetness, accuracy: 1e-8)
+    XCTAssertEqual(clearing.weather.precipitation, wet.weather.precipitation, accuracy: 1e-8)
+    LivingWorldEngine.advance(&state, to: 900, context: context)
+    XCTAssertGreaterThan(
+      AtmosphereSnapshot.make(state: state, sample: sample, date: date).wetness, 0.2)
+    XCTAssertEqual(
+      try JSONDecoder().decode(LivingWorldState.self, from: JSONEncoder().encode(state)), state)
+  }
+
 }
